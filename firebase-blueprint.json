@@ -246,6 +246,84 @@
         "createdAt": { "type": "string" }
       },
       "required": ["action", "category", "performedBy", "createdAt"]
+    },
+    "Teacher": {
+      "title": "Teacher",
+      "description": "Female teacher profile with unique teacher ID number",
+      "type": "object",
+      "properties": {
+        "teacherNumber": { "type": "string", "maxLength": 32 },
+        "fullName": { "type": "string", "maxLength": 128 },
+        "phone": { "type": "string", "maxLength": 32 },
+        "circleId": { "type": "string", "maxLength": 128 },
+        "circleName": { "type": "string", "maxLength": 128 },
+        "specialty": { "type": "string", "maxLength": 128 },
+        "status": { "type": "string", "enum": ["active", "inactive"] },
+        "notes": { "type": "string", "maxLength": 500 },
+        "createdAt": { "type": "string" }
+      },
+      "required": ["teacherNumber", "fullName", "status", "createdAt"]
+    },
+    "TeacherAttendanceRecord": {
+      "title": "TeacherAttendanceRecord",
+      "description": "Teacher early check-in and full-session attendance until end",
+      "type": "object",
+      "properties": {
+        "teacherId": { "type": "string", "maxLength": 128 },
+        "teacherNumber": { "type": "string", "maxLength": 32 },
+        "teacherName": { "type": "string", "maxLength": 128 },
+        "circleId": { "type": "string", "maxLength": 128 },
+        "date": { "type": "string", "maxLength": 32 },
+        "status": { "type": "string", "enum": ["early_present", "present", "absent", "late", "excused"] },
+        "earlyCheckInTime": { "type": "string", "maxLength": 16 },
+        "stayedUntilEnd": { "type": "boolean" },
+        "checkOutTime": { "type": "string", "maxLength": 16 },
+        "notes": { "type": "string", "maxLength": 500 },
+        "createdAt": { "type": "string" }
+      },
+      "required": ["teacherId", "teacherNumber", "date", "status", "stayedUntilEnd", "createdAt"]
+    },
+    "PostCircleLesson": {
+      "title": "PostCircleLesson",
+      "description": "Educational follow-up lesson conducted after the Quran circle",
+      "type": "object",
+      "properties": {
+        "teacherId": { "type": "string", "maxLength": 128 },
+        "teacherNumber": { "type": "string", "maxLength": 32 },
+        "teacherName": { "type": "string", "maxLength": 128 },
+        "circleId": { "type": "string", "maxLength": 128 },
+        "date": { "type": "string", "maxLength": 32 },
+        "lessonTitle": { "type": "string", "maxLength": 200 },
+        "category": { "type": "string", "maxLength": 64 },
+        "summary": { "type": "string", "maxLength": 1000 },
+        "attendeesCount": { "type": "number" },
+        "studentFollowUpNotes": { "type": "string", "maxLength": 500 },
+        "createdAt": { "type": "string" }
+      },
+      "required": ["teacherId", "date", "lessonTitle", "createdAt"]
+    },
+    "ThursdayHarvestRecord": {
+      "title": "ThursdayHarvestRecord",
+      "description": "Thursday weekly harvest exam record across the 5 mosque tracks",
+      "type": "object",
+      "properties": {
+        "studentId": { "type": "string", "maxLength": 128 },
+        "studentNumber": { "type": "string", "maxLength": 32 },
+        "thursdayExamNumber": { "type": "string", "maxLength": 32 },
+        "studentName": { "type": "string", "maxLength": 128 },
+        "date": { "type": "string", "maxLength": 32 },
+        "harvestType": { "type": "string", "enum": ["saeed_aljabi", "hadith_40", "riyad_salihin", "khatmat_dabt", "quran"] },
+        "harvestLabel": { "type": "string", "maxLength": 64 },
+        "testedContent": { "type": "string", "maxLength": 256 },
+        "score": { "type": "number" },
+        "grade": { "type": "string", "enum": ["excellent", "very_good", "good", "acceptable", "needs_repeat"] },
+        "examinerId": { "type": "string", "maxLength": 128 },
+        "examinerNumber": { "type": "string", "maxLength": 32 },
+        "examinerName": { "type": "string", "maxLength": 128 },
+        "notes": { "type": "string", "maxLength": 500 },
+        "createdAt": { "type": "string" }
+      },
+      "required": ["studentId", "thursdayExamNumber", "date", "harvestType", "testedContent", "score", "createdAt"]
     }
   },
   "firestore": {
@@ -259,7 +337,11 @@
     },
     "/students/{studentId}": {
       "schema": { "$ref": "Student" },
-      "description": "Comprehensive student records with unique FRQ student numbers"
+      "description": "Comprehensive student records with unique student and Thursday exam numbers"
+    },
+    "/teachers/{teacherId}": {
+      "schema": { "$ref": "Teacher" },
+      "description": "Female teachers (آنسات) with unique teacher IDs"
     },
     "/circles/{circleId}": {
       "schema": { "$ref": "Circle" },
@@ -271,15 +353,27 @@
     },
     "/memorization_records/{recordId}": {
       "schema": { "$ref": "MemorizationRecord" },
-      "description": "Daily recitation, new memorization and revision records"
+      "description": "Daily Quran and Hadith recitation records"
     },
     "/attendance_records/{attendanceId}": {
       "schema": { "$ref": "AttendanceRecord" },
-      "description": "Daily circle attendance and absence logs"
+      "description": "Daily student early arrival and end-of-session attendance logs"
+    },
+    "/teacher_attendance/{attendanceId}": {
+      "schema": { "$ref": "TeacherAttendanceRecord" },
+      "description": "Daily teacher early arrival and end-of-session attendance logs"
+    },
+    "/post_circle_lessons/{lessonId}": {
+      "schema": { "$ref": "PostCircleLesson" },
+      "description": "Post-circle educational lessons and student follow-up"
+    },
+    "/thursday_harvests/{harvestId}": {
+      "schema": { "$ref": "ThursdayHarvestRecord" },
+      "description": "Thursday weekly harvest exam records across the 5 programs"
     },
     "/payments/{paymentId}": {
       "schema": { "$ref": "PaymentRecord" },
-      "description": "Fee payments, discounts, exemptions, and generated receipts"
+      "description": "Legacy payments collection"
     },
     "/points_ledger/{pointId}": {
       "schema": { "$ref": "PointRecord" },
@@ -291,11 +385,11 @@
     },
     "/settings/{settingId}": {
       "schema": { "$ref": "SystemSetting" },
-      "description": "Global mosque settings, currency, point values and fee structures"
+      "description": "Global mosque settings, registration codes, and point values"
     },
     "/audit_logs/{logId}": {
       "schema": { "$ref": "AuditLog" },
-      "description": "Audit trails for financial and administrative actions"
+      "description": "Audit trails for administrative actions"
     }
   }
 }

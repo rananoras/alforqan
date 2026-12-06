@@ -121,11 +121,15 @@ export const PrintableModal: React.FC<PrintableModalProps> = ({
                 </div>
               </div>
 
-              {/* Emergency Contact & Barcode Simulation */}
+              {/* Thursday ID & Contact */}
               <div className="pt-3 border-t border-slate-200 text-[10px] space-y-1.5">
                 <div className="flex justify-between">
-                  <span className="text-slate-500">ولي الأمر: {student.guardianName}</span>
-                  <span className="font-mono text-emerald-800 font-bold">{student.guardianPhone}</span>
+                  <span className="text-slate-500">
+                    رقم يوم الخميس: {student.thursdayExamNumber || 'قيد التخصيص'}
+                  </span>
+                  <span className="font-mono text-emerald-800 font-bold">
+                    {student.phone || 'جامع سعيد الجابي'}
+                  </span>
                 </div>
 
                 {/* Simulated Barcode */}

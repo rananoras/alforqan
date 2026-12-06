@@ -7,21 +7,23 @@ import {
   BookMarked,
   GraduationCap,
   CalendarCheck,
-  Receipt,
   Award,
   FolderOpen,
   Printer,
   Settings,
-  HelpCircle,
+  UserCheck,
+  CalendarDays,
 } from 'lucide-react';
 
 export type NavTab =
   | 'dashboard'
   | 'students'
+  | 'teachers'
   | 'registrations'
   | 'circles'
   | 'memorization'
   | 'attendance'
+  | 'thursday'
   | 'points'
   | 'files'
   | 'reports'
@@ -58,12 +60,17 @@ export const Sidebar: React.FC<SidebarProps> = ({
     },
     {
       id: 'students',
-      label: 'شؤون الطلاب وسجلاتهم',
+      label: 'شؤون الطالبات والأرقام',
       icon: <Users className="w-5 h-5" />,
     },
     {
+      id: 'teachers',
+      label: 'الآنسات والأرقام التعريفية',
+      icon: <UserCheck className="w-5 h-5" />,
+    },
+    {
       id: 'registrations',
-      label: 'طلبات التسجيل في الجامع',
+      label: 'طلبات التسجيل والقبول',
       icon: <UserPlus className="w-5 h-5" />,
       badge: pendingRegistrationsCount,
       roles: ['admin', 'staff', 'teacher'],
@@ -75,13 +82,18 @@ export const Sidebar: React.FC<SidebarProps> = ({
     },
     {
       id: 'memorization',
-      label: 'متابعة الحفظ والتسميع',
+      label: 'تسميع القرآن والحديث',
       icon: <BookMarked className="w-5 h-5" />,
     },
     {
       id: 'attendance',
-      label: 'سجل الحضور والغياب',
+      label: 'الدوام والحضور (باكراً - لآخر الدوام)',
       icon: <CalendarCheck className="w-5 h-5" />,
+    },
+    {
+      id: 'thursday',
+      label: 'حصاد يوم الخميس',
+      icon: <CalendarDays className="w-5 h-5" />,
     },
     {
       id: 'points',
@@ -90,7 +102,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
     },
     {
       id: 'files',
-      label: 'ملفات ومستندات الطلاب',
+      label: 'ملفات ومستندات الطالبات',
       icon: <FolderOpen className="w-5 h-5" />,
     },
     {
@@ -135,7 +147,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
       >
         <div className="p-3 overflow-y-auto flex-1 space-y-1">
           <div className="px-3 py-2 text-[11px] font-bold text-emerald-800 tracking-wider">
-            القائمة الرئيسية
+            لوحة الإدارة
           </div>
 
           {filteredNavItems.map((item) => {
@@ -150,7 +162,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                     : 'text-slate-700 hover:bg-emerald-50 hover:text-emerald-900'
                 }`}
               >
-                <div className="flex items-center gap-3">
+                <div className="flex items-center gap-3 text-right">
                   <span
                     className={`${
                       isActive
@@ -165,7 +177,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
                 {item.badge !== undefined && item.badge > 0 && (
                   <span
-                    className={`px-2 py-0.5 text-[10px] font-bold rounded-full ${
+                    className={`px-2 py-0.5 text-[10px] font-bold rounded-md tabular-nums ${
                       isActive
                         ? 'bg-amber-400 text-emerald-950'
                         : 'bg-amber-100 text-amber-800'
@@ -182,17 +194,14 @@ export const Sidebar: React.FC<SidebarProps> = ({
         {/* Mosque Mini Banner at bottom */}
         <div className="p-3 border-t border-slate-100 bg-emerald-50/50">
           <div className="bg-gradient-to-r from-emerald-800 to-emerald-900 rounded-xl p-3 text-white text-right">
-            <div className="flex items-center gap-2 mb-1">
-              <span className="w-2 h-2 rounded-full bg-amber-400 animate-pulse" />
-              <p className="text-[11px] font-bold text-amber-300">
-                جامع سعيد الجابي
-              </p>
-            </div>
+            <p className="text-[11px] font-bold text-amber-300 mb-1">
+              جامع سعيد الجابي
+            </p>
             <p className="text-[10px] text-emerald-100 leading-relaxed">
               «خيركم من تعلّم القرآن وعلّمه»
             </p>
-            <p className="text-[9px] text-emerald-200/80 mt-1">
-              العام الدراسي 1447-1448هـ
+            <p className="text-[9px] text-emerald-200/80 mt-1 font-mono">
+              1447-1448هـ
             </p>
           </div>
         </div>

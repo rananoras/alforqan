@@ -17,10 +17,14 @@ import {
 import { db, auth, handleFirestoreError, OperationType } from '../firebase';
 import {
   Student,
+  Teacher,
   Circle,
   Registration,
   MemorizationRecord,
   AttendanceRecord,
+  TeacherAttendanceRecord,
+  PostCircleLesson,
+  ThursdayHarvestRecord,
   PaymentRecord,
   PointRecord,
   StudentFile,
@@ -28,7 +32,7 @@ import {
   AuditLog,
   PointRule,
 } from '../types';
-import { DEFAULT_POINT_RULES, DEFAULT_FEE_PLANS } from '../data/quranData';
+import { DEFAULT_POINT_RULES, DEFAULT_FEE_PLANS, THURSDAY_HARVEST_TYPES } from '../data/quranData';
 
 // Generate next unique student code like SJ-2026-0001
 export async function generateNextStudentNumber(): Promise<string> {
@@ -53,6 +57,60 @@ export async function generateNextStudentNumber(): Promise<string> {
     return `${prefix}${nextSeq}`;
   } catch (err) {
     handleFirestoreError(err, OperationType.GET, 'students');
+    return `${prefix}0001`;
+  }
+}
+
+// Generate next unique Thursday exam code per student like THU-2026-0001
+export async function generateNextThursdayNumber(): Promise<string> {
+  const currentYear = new Date().getFullYear();
+  const prefix = `THU-${currentYear}-`;
+  try {
+    const studentsSnap = await getDocs(collection(db, 'students'));
+    let maxNum = 0;
+    studentsSnap.forEach((d) => {
+      const data = d.data() as Student;
+      if (data.thursdayExamNumber) {
+        const parts = data.thursdayExamNumber.split('-');
+        if (parts.length >= 3) {
+          const num = parseInt(parts[2], 10);
+          if (!isNaN(num) && num > maxNum) {
+            maxNum = num;
+          }
+        }
+      }
+    });
+    const nextSeq = String(maxNum + 1).padStart(4, '0');
+    return `${prefix}${nextSeq}`;
+  } catch (err) {
+    handleFirestoreError(err, OperationType.GET, 'students');
+    return `${prefix}0001`;
+  }
+}
+
+// Generate next unique teacher code like TCH-2026-0001
+export async function generateNextTeacherNumber(): Promise<string> {
+  const currentYear = new Date().getFullYear();
+  const prefix = `TCH-${currentYear}-`;
+  try {
+    const teachersSnap = await getDocs(collection(db, 'teachers'));
+    let maxNum = 0;
+    teachersSnap.forEach((d) => {
+      const data = d.data() as Teacher;
+      if (data.teacherNumber) {
+        const parts = data.teacherNumber.split('-');
+        if (parts.length >= 3) {
+          const num = parseInt(parts[2], 10);
+          if (!isNaN(num) && num > maxNum) {
+            maxNum = num;
+          }
+        }
+      }
+    });
+    const nextSeq = String(maxNum + 1).padStart(4, '0');
+    return `${prefix}${nextSeq}`;
+  } catch (err) {
+    handleFirestoreError(err, OperationType.GET, 'teachers');
     return `${prefix}0001`;
   }
 }
@@ -328,22 +386,138 @@ export async function seedInitialDataIfEmpty() {
   }
 }
 
+// Seed initial teachers (آنسات) if teachers collection is empty
+export async function seedTeachersIfEmpty() {
+  try {
+    const teachersSnap = await getDocs(collection(db, 'teachers'));
+    if (teachersSnap.empty) {
+      const circlesSnap = await getDocs(collection(db, 'circles'));
+      const circlesList: Circle[] = [];
+      circlesSnap.forEach((d) => circlesList.push({ ...d.data(), id: d.id } as Circle));
+
+      const defaultTeachers: Omit<Teacher, 'id'>[] = [
+        {
+          teacherNumber: 'TCH-2026-0001',
+          fullName: 'الآنسة فاطمة الزهراء السالم',
+          phone: '0501112201',
+          circleId: circlesList[0]?.id || '',
+          circleName: circlesList[0]?.name || 'حلقة الإمام عاصم بن أبي النجود',
+          specialty: 'تحفيظ القرآن وختمة الضبط',
+          status: 'active',
+          notes: 'مشرفة حلقة الحفظ والإتقان والتسميع الصباحي',
+          createdAt: new Date().toISOString(),
+        },
+        {
+          teacherNumber: 'TCH-2026-0002',
+          fullName: 'الآنسة عائشة إبراهيم المنصور',
+          phone: '0501112202',
+          circleId: circlesList[1]?.id || '',
+          circleName: circlesList[1]?.name || 'حلقة الصحابي الجليل زيد بن ثابت',
+          specialty: 'حصاد حديث ٤٠ ورياض الصالحين',
+          status: 'active',
+          notes: 'مشرفة مسار الحديث النبوي والمتون العلمية',
+          createdAt: new Date().toISOString(),
+        },
+        {
+          teacherNumber: 'TCH-2026-0003',
+          fullName: 'الآنسة مريم خالد الدوسري',
+          phone: '0501112203',
+          circleId: circlesList[2]?.id || '',
+          circleName: circlesList[2]?.name || 'حلقة براعم جامع سعيد الجابي للناشئة',
+          specialty: 'حصاد سعيد جابي والتلقين',
+          status: 'active',
+          notes: 'مشرفة التأسيس والناشئة ومتابعة الدروس التربوية',
+          createdAt: new Date().toISOString(),
+        },
+      ];
+
+      for (const t of defaultTeachers) {
+        const tRef = doc(collection(db, 'teachers'));
+        await setDoc(tRef, { ...t, id: tRef.id });
+      }
+    }
+
+    // Backfill Thursday Exam Number for existing students missing it
+    const studentsSnap = await getDocs(collection(db, 'students'));
+    let seq = 1;
+    studentsSnap.forEach((d) => {
+      const s = d.data() as Student;
+      if (s.thursdayExamNumber) {
+        const parts = s.thursdayExamNumber.split('-');
+        const parsed = parseInt(parts[2] || '0', 10);
+        if (!isNaN(parsed) && parsed >= seq) seq = parsed + 1;
+      }
+    });
+    const year = new Date().getFullYear();
+    for (const d of studentsSnap.docs) {
+      const s = d.data() as Student;
+      if (!s.thursdayExamNumber) {
+        const code = `THU-${year}-${String(seq++).padStart(4, '0')}`;
+        await updateDoc(doc(db, 'students', d.id), { thursdayExamNumber: code });
+      }
+    }
+  } catch (err) {
+    console.warn('Teacher seeding notice:', err);
+  }
+}
+
+// Teacher CRUD (الآنسات)
+export async function createTeacher(
+  data: Omit<Teacher, 'id' | 'teacherNumber' | 'createdAt'>
+): Promise<string> {
+  try {
+    const teacherNumber = await generateNextTeacherNumber();
+    const docRef = doc(collection(db, 'teachers'));
+    const teacher: Teacher = {
+      ...data,
+      id: docRef.id,
+      teacherNumber,
+      status: data.status || 'active',
+      createdAt: new Date().toISOString(),
+    };
+    await setDoc(docRef, teacher);
+    await logAuditEvent(
+      'إضافة آنسة جديدة',
+      'circle',
+      `تم تسجيل الآنسة ${teacher.fullName} برقم تعريفي ${teacherNumber}`,
+      docRef.id
+    );
+    return docRef.id;
+  } catch (err) {
+    handleFirestoreError(err, OperationType.CREATE, 'teachers');
+  }
+}
+
+export async function updateTeacher(id: string, updates: Partial<Teacher>) {
+  try {
+    await updateDoc(doc(db, 'teachers', id), {
+      ...updates,
+      updatedAt: new Date().toISOString(),
+    });
+    await logAuditEvent('تحديث بيانات آنسة', 'circle', `تم تعديل بيانات الآنسة ${updates.fullName || id}`, id);
+  } catch (err) {
+    handleFirestoreError(err, OperationType.UPDATE, `teachers/${id}`);
+  }
+}
+
 // Student CRUD
 export async function createStudent(data: Omit<Student, 'id' | 'studentNumber'>): Promise<string> {
   try {
     const studentNumber = await generateNextStudentNumber();
+    const thursdayExamNumber = data.thursdayExamNumber || (await generateNextThursdayNumber());
     const docRef = doc(collection(db, 'students'));
     const student: Student = {
       ...data,
       id: docRef.id,
       studentNumber,
+      thursdayExamNumber,
       totalPoints: data.totalPoints || 0,
       completedJuz: data.completedJuz || 0,
       feeBalance: data.feeBalance || 0,
       registeredAt: data.registeredAt || new Date().toISOString(),
     };
     await setDoc(docRef, student);
-    await logAuditEvent('إضافة طالب جديد', 'student', `تم تسجيل الطالب ${student.fullName} برقم ${student.studentNumber}`, docRef.id);
+    await logAuditEvent('إضافة طالبة جديدة', 'student', `تم تسجيل ${student.fullName} برقم ${student.studentNumber} ورقم الخميس ${thursdayExamNumber}`, docRef.id);
     return docRef.id;
   } catch (err) {
     handleFirestoreError(err, OperationType.CREATE, 'students');
@@ -356,7 +530,7 @@ export async function updateStudent(id: string, updates: Partial<Student>) {
       ...updates,
       updatedAt: new Date().toISOString(),
     });
-    await logAuditEvent('تحديث بيانات طالب', 'student', `تم تعديل بيانات الطالب ${updates.fullName || id}`, id);
+    await logAuditEvent('تحديث بيانات طالبة', 'student', `تم تعديل بيانات ${updates.fullName || id}`, id);
   } catch (err) {
     handleFirestoreError(err, OperationType.UPDATE, `students/${id}`);
   }
@@ -368,7 +542,7 @@ export async function archiveStudent(id: string, isArchived: boolean) {
       status: isArchived ? 'archived' : 'active',
       updatedAt: new Date().toISOString(),
     });
-    await logAuditEvent(isArchived ? 'أرشفة طالب' : 'إلغاء أرشفة طالب', 'student', `تم تغيير حالة الطالب ${id}`, id);
+    await logAuditEvent(isArchived ? 'أرشفة طالبة' : 'إلغاء أرشفة طالبة', 'student', `تم تغيير حالة ${id}`, id);
   } catch (err) {
     handleFirestoreError(err, OperationType.UPDATE, `students/${id}`);
   }
@@ -412,7 +586,7 @@ export async function submitRegistration(data: Omit<Registration, 'id' | 'status
       submittedAt: new Date().toISOString(),
     };
     await setDoc(docRef, reg);
-    await logAuditEvent('طلب تسجيل جديد', 'student', `طلب تسجيل للطالب ${reg.studentFullName}`, docRef.id);
+    await logAuditEvent('طلب تسجيل جديد', 'student', `طلب تسجيل لـ ${reg.studentFullName}`, docRef.id);
     return docRef.id;
   } catch (err) {
     handleFirestoreError(err, OperationType.CREATE, 'registrations');
@@ -433,43 +607,45 @@ export async function reviewRegistration(
 
     let createdStudentId = '';
     let generatedStudentCode = '';
+    let generatedThursdayCode = '';
 
     if (status === 'approved') {
-      // توليد كود خاص بالطالب عند القبول
       const studentNumber = await generateNextStudentNumber();
+      const thursdayExamNumber = await generateNextThursdayNumber();
       generatedStudentCode = studentNumber;
+      generatedThursdayCode = thursdayExamNumber;
       const stRef = doc(collection(db, 'students'));
       createdStudentId = stRef.id;
 
       const newStudent: Student = {
         id: stRef.id,
-        studentNumber, // كود الطالب المولد مثل SJ-2026-0001
+        studentNumber,
+        thursdayExamNumber,
         fullName: regData.studentFullName,
         age: regData.studentAge || '',
-        gender: 'male',
+        gender: 'female',
         birthDate: regData.birthDate || '',
         academicGrade: regData.academicGrade || (regData.studentAge ? `${regData.studentAge} سنوات` : 'غير محدد'),
         nationalId: regData.nationalId || '',
-        phone: regData.phone || regData.guardianPhone || '',
+        phone: regData.phone || '',
         address: regData.address || 'حي جامع سعيد الجابي',
         circleId: circleId || regData.preferredCircleId || '',
         circleName: circleName || '',
         program: regData.program || 'حفظ عام وتجويد',
-        guardianName: regData.guardianName || `ولي أمر ${regData.studentFullName}`,
-        guardianPhone: regData.guardianPhone || regData.phone || '',
-        guardianRelation: regData.guardianRelation || 'ولي أمر',
-        guardianEmail: regData.guardianEmail || '',
-        guardianJob: regData.guardianJob || '',
+        guardianName: '',
+        guardianPhone: regData.phone || '',
+        guardianRelation: '',
+        guardianEmail: '',
+        guardianJob: '',
         status: 'active',
-        totalPoints: 25, // نقاط ترحيبية فورية عند قبول الطالب
+        totalPoints: 25,
         completedJuz: 0,
         feeBalance: 0,
         registeredAt: new Date().toISOString(),
-        notes: `تم اعتماد وقبول الطالب رسمياً من قبل الإدارة بكود: ${studentNumber}. ${decisionNotes || ''}`,
+        notes: `تم اعتماد القبول رسمياً بكود: ${studentNumber} ورقم يوم الخميس: ${thursdayExamNumber}. ${decisionNotes || ''}`,
       };
       await setDoc(stRef, newStudent);
 
-      // Welcome point record
       const ptRef = doc(collection(db, 'points_ledger'));
       await setDoc(ptRef, {
         id: ptRef.id,
@@ -477,7 +653,7 @@ export async function reviewRegistration(
         studentName: newStudent.fullName,
         type: 'add',
         points: 25,
-        reason: `مكافأة قبول الطالب واعتماد الكود الأكاديمي (${studentNumber})`,
+        reason: `مكافأة القبول واعتماد الكود (${studentNumber})`,
         eventKey: `reg-welcome-${stRef.id}`,
         awardedBy: auth.currentUser?.displayName || 'إدارة جامع سعيد الجابي',
         createdAt: new Date().toISOString(),
@@ -486,17 +662,18 @@ export async function reviewRegistration(
 
     await updateDoc(doc(db, 'registrations', regId), {
       status,
-      decisionNotes: decisionNotes || (status === 'approved' ? 'تم القبول وتوليد كود الطالب بنجاح' : ''),
+      decisionNotes: decisionNotes || (status === 'approved' ? 'تم القبول وتوليد الكود والرقم التعريفي ليوم الخميس بنجاح' : ''),
       decidedAt: new Date().toISOString(),
       decidedBy: auth.currentUser?.displayName || auth.currentUser?.email || 'إدارة جامع سعيد الجابي',
       studentIdCreated: createdStudentId || null,
       generatedStudentCode: generatedStudentCode || null,
+      generatedThursdayCode: generatedThursdayCode || null,
     });
 
     await logAuditEvent(
       'مراجعة طلب تسجيل',
       'student',
-      `تم تغيير حالة طلب الطالب ${regData.studentFullName} إلى ${status}`,
+      `تم تغيير حالة طلب ${regData.studentFullName} إلى ${status}`,
       regId
     );
   } catch (err) {
@@ -504,7 +681,7 @@ export async function reviewRegistration(
   }
 }
 
-// Memorization Records
+// Memorization Records (Quran + Hadith)
 export async function recordMemorization(
   data: Omit<MemorizationRecord, 'id' | 'createdAt'>
 ) {
@@ -512,12 +689,17 @@ export async function recordMemorization(
     const docRef = doc(collection(db, 'memorization_records'));
     const record: MemorizationRecord = {
       ...data,
+      category: data.category || 'quran',
       id: docRef.id,
       createdAt: new Date().toISOString(),
     };
     await setDoc(docRef, record);
 
-    // If points are awarded, log to points ledger with duplicate prevention eventKey
+    const isHadith = record.category === 'hadith';
+    const subjectLabel = isHadith
+      ? `حديث (${record.hadithBook || 'حديث'}): ${record.hadithNumberOrTitle || record.surahName}`
+      : `قرآن: سورة ${record.surahName} (${record.fromAyah}-${record.toAyah})`;
+
     if (data.pointsAwarded && data.pointsAwarded > 0) {
       const ptRef = doc(collection(db, 'points_ledger'));
       const eventKey = `mem-record-${docRef.id}`;
@@ -527,30 +709,32 @@ export async function recordMemorization(
         studentName: data.studentName,
         type: 'add',
         points: data.pointsAwarded,
-        reason: `تسميع ${data.type === 'new_memorization' ? 'حفظ جديد' : 'مراجعة'}: سورة ${data.surahName} (الآيات ${data.fromAyah}-${data.toAyah}) - تقدير ${data.grade}`,
+        reason: `تسميع ${subjectLabel} - تقدير ${data.grade}`,
         eventKey,
         awardedBy: data.teacherName,
         createdAt: new Date().toISOString(),
       };
       await setDoc(ptRef, ptRecord);
 
-      // Increment student totalPoints
       const stRef = doc(db, 'students', data.studentId);
       const stSnap = await getDoc(stRef);
       if (stSnap.exists()) {
         const curPoints = stSnap.data().totalPoints || 0;
-        await updateDoc(stRef, {
+        const updates: Partial<Student> = {
           totalPoints: curPoints + data.pointsAwarded,
-          currentSurah: data.surahName,
           updatedAt: new Date().toISOString(),
-        });
+        };
+        if (!isHadith && data.surahName) {
+          updates.currentSurah = data.surahName;
+        }
+        await updateDoc(stRef, updates);
       }
     }
 
     await logAuditEvent(
-      'تسجيل تسميع قرآن',
+      isHadith ? 'تسجيل تسميع حديث' : 'تسجيل تسميع قرآن',
       'student',
-      `تسميع للطالب ${data.studentName} في سورة ${data.surahName}`,
+      `تسميع للطالبة ${data.studentName} — ${subjectLabel}`,
       docRef.id
     );
     return docRef.id;
@@ -559,12 +743,11 @@ export async function recordMemorization(
   }
 }
 
-// Attendance Records (with duplicate prevention per student per date)
+// Student Attendance Records (early arrival + stayed until end)
 export async function recordAttendanceEntry(
   data: Omit<AttendanceRecord, 'id' | 'createdAt'>
 ) {
   try {
-    // Unique deterministic ID or check: studentId + "_" + date
     const attendanceDocId = `${data.studentId}_${data.date}`;
     const docRef = doc(db, 'attendance_records', attendanceDocId);
 
@@ -575,9 +758,7 @@ export async function recordAttendanceEntry(
     };
     await setDoc(docRef, record);
 
-    // If absent without excuse, or tardy, handle points deduction/addition if configured
     if (data.status === 'absent' && !data.excuseReason) {
-      // Deduct points event
       const eventKey = `att-deduct-absent-${attendanceDocId}`;
       const existingPt = await getDocs(
         query(collection(db, 'points_ledger'), where('eventKey', '==', eventKey), limit(1))
@@ -595,7 +776,6 @@ export async function recordAttendanceEntry(
           awardedBy: 'نظام الحضور',
           createdAt: new Date().toISOString(),
         });
-        // Deduct from student totalPoints
         const stRef = doc(db, 'students', data.studentId);
         const stSnap = await getDoc(stRef);
         if (stSnap.exists()) {
@@ -603,8 +783,8 @@ export async function recordAttendanceEntry(
           await updateDoc(stRef, { totalPoints: Math.max(0, cur - 5) });
         }
       }
-    } else if (data.status === 'present') {
-      // Award attendance point
+    } else if (data.status === 'present' || data.status === 'early_present') {
+      const pointsVal = data.status === 'early_present' && data.stayedUntilEnd ? 4 : 2;
       const eventKey = `att-award-${attendanceDocId}`;
       const existingPt = await getDocs(
         query(collection(db, 'points_ledger'), where('eventKey', '==', eventKey), limit(1))
@@ -616,17 +796,20 @@ export async function recordAttendanceEntry(
           studentId: data.studentId,
           studentName: data.studentName,
           type: 'add',
-          points: 2,
-          reason: `حضور منتظم في حلقة القرآن بتاريخ ${data.date}`,
+          points: pointsVal,
+          reason:
+            data.status === 'early_present'
+              ? `حضور باكراً والتزام لآخر الدوام بتاريخ ${data.date}`
+              : `حضور منتظم في الحلقة بتاريخ ${data.date}`,
           eventKey,
-          awardedBy: 'نظام الحضور',
+          awardedBy: 'نظام الدوام',
           createdAt: new Date().toISOString(),
         });
         const stRef = doc(db, 'students', data.studentId);
         const stSnap = await getDoc(stRef);
         if (stSnap.exists()) {
           const cur = stSnap.data().totalPoints || 0;
-          await updateDoc(stRef, { totalPoints: cur + 2 });
+          await updateDoc(stRef, { totalPoints: cur + pointsVal });
         }
       }
     }
@@ -634,6 +817,104 @@ export async function recordAttendanceEntry(
     return attendanceDocId;
   } catch (err) {
     handleFirestoreError(err, OperationType.WRITE, `attendance_records/${data.studentId}_${data.date}`);
+  }
+}
+
+// Teacher Attendance Records (دوام الآنسة باكراً وحضور لآخر الدوام)
+export async function recordTeacherAttendance(
+  data: Omit<TeacherAttendanceRecord, 'id' | 'createdAt'>
+) {
+  try {
+    const docId = `${data.teacherId}_${data.date}`;
+    const docRef = doc(db, 'teacher_attendance', docId);
+    const record: TeacherAttendanceRecord = {
+      ...data,
+      id: docId,
+      createdAt: new Date().toISOString(),
+    };
+    await setDoc(docRef, record);
+    await logAuditEvent(
+      'تسجيل دوام آنسة',
+      'circle',
+      `دوام ${data.teacherName} (${data.teacherNumber}) بتاريخ ${data.date} — ${data.stayedUntilEnd ? 'حضور لآخر الدوام' : 'انصراف مسجل'}`,
+      docId
+    );
+    return docId;
+  } catch (err) {
+    handleFirestoreError(err, OperationType.WRITE, `teacher_attendance/${data.teacherId}_${data.date}`);
+  }
+}
+
+// Post-Circle Lesson Follow-up (متابعة الدرس بعد الحلقة)
+export async function recordPostCircleLesson(
+  data: Omit<PostCircleLesson, 'id' | 'createdAt'>
+) {
+  try {
+    const docRef = doc(collection(db, 'post_circle_lessons'));
+    const lesson: PostCircleLesson = {
+      ...data,
+      id: docRef.id,
+      createdAt: new Date().toISOString(),
+    };
+    await setDoc(docRef, lesson);
+    await logAuditEvent(
+      'تسجيل درس بعد الحلقة',
+      'circle',
+      `الآنسة ${data.teacherName}: ${data.lessonTitle} (${data.date})`,
+      docRef.id
+    );
+    return docRef.id;
+  } catch (err) {
+    handleFirestoreError(err, OperationType.CREATE, 'post_circle_lessons');
+  }
+}
+
+// Thursday Harvest Recording (حصاد يوم الخميس)
+export async function recordThursdayHarvest(
+  data: Omit<ThursdayHarvestRecord, 'id' | 'createdAt' | 'harvestLabel'>
+) {
+  try {
+    const harvestMeta = THURSDAY_HARVEST_TYPES.find((h) => h.id === data.harvestType);
+    const docRef = doc(collection(db, 'thursday_harvests'));
+    const record: ThursdayHarvestRecord = {
+      ...data,
+      id: docRef.id,
+      harvestLabel: harvestMeta?.label || data.harvestType,
+      createdAt: new Date().toISOString(),
+    };
+    await setDoc(docRef, record);
+
+    // Award points if score >= 75
+    if (record.score >= 75) {
+      const ptRef = doc(collection(db, 'points_ledger'));
+      await setDoc(ptRef, {
+        id: ptRef.id,
+        studentId: record.studentId,
+        studentName: record.studentName,
+        type: 'add',
+        points: record.score >= 90 ? 15 : 8,
+        reason: `إنجاز ${record.harvestLabel} ليوم الخميس: ${record.testedContent} (${record.score}/100)`,
+        eventKey: `thursday-${docRef.id}`,
+        awardedBy: record.examinerName || 'لجنة يوم الخميس',
+        createdAt: new Date().toISOString(),
+      });
+      const stRef = doc(db, 'students', record.studentId);
+      const stSnap = await getDoc(stRef);
+      if (stSnap.exists()) {
+        const cur = stSnap.data().totalPoints || 0;
+        await updateDoc(stRef, { totalPoints: cur + (record.score >= 90 ? 15 : 8) });
+      }
+    }
+
+    await logAuditEvent(
+      'تسجيل حصاد يوم الخميس',
+      'student',
+      `${record.harvestLabel} للطالبة ${record.studentName} (${record.thursdayExamNumber}) — الدرجة ${record.score}`,
+      docRef.id
+    );
+    return docRef.id;
+  } catch (err) {
+    handleFirestoreError(err, OperationType.CREATE, 'thursday_harvests');
   }
 }
 

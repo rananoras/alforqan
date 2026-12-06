@@ -17,7 +17,8 @@ export type StudentStatus = 'active' | 'archived' | 'suspended';
 
 export interface Student {
   id: string; // Firestore document ID
-  studentNumber: string; // Fixed unique ID: FRQ-2026-0001
+  studentNumber: string; // Fixed unique ID: SJ-2026-0001
+  thursdayExamNumber?: string; // رقم خاص للطالبة ليوم الخميس والاختبارات: THU-2026-0001
   fullName: string;
   age?: number | string;
   gender: Gender;
@@ -38,24 +39,39 @@ export interface Student {
   totalPoints: number;
   currentSurah?: string;
   completedJuz: number; // 0 - 30
-  feeBalance: number; // الرصيد المالي المتبقي على الطالب
+  feeBalance: number;
   notes?: string;
   avatarUrl?: string;
   registeredAt: string;
   updatedAt?: string;
 }
 
+export interface Teacher {
+  id: string;
+  teacherNumber: string; // الرقم التعريفي للآنسة: TCH-2026-0001
+  fullName: string; // اسم الآنسة
+  phone?: string;
+  circleId?: string;
+  circleName?: string;
+  specialty?: string; // تحفيظ القرآن، حديث ٤٠، رياض الصالحين، ختمة الضبط
+  status: 'active' | 'inactive';
+  notes?: string;
+  createdAt: string;
+  updatedAt?: string;
+}
+
 export interface Circle {
   id: string;
-  name: string; // اسم الحلقة: حلقة أبي بن كعب، حلقة زيد بن ثابت...
+  name: string; // اسم الحلقة
   teacherId?: string;
+  teacherNumber?: string;
   teacherName: string;
   program: string;
   timing: string; // العصر، المغرب، العشاء، الفجر
-  location: string; // مصلى الجامع الرئيسي، الجناح الشرقي...
+  location: string;
   capacity: number;
   studentCount: number;
-  days: string; // الأحد إلى الخميس، السبت والاثنين والأربعاء...
+  days: string;
   status: 'active' | 'inactive';
   createdAt: string;
 }
@@ -65,9 +81,10 @@ export type RegistrationStatus = 'pending' | 'approved' | 'rejected' | 'waitlist
 export interface Registration {
   id: string;
   studentFullName: string;
-  studentAge?: number | string; // عمر الطالب
+  studentAge?: number | string; // عمر الطالبة
   adminRegistrationCode?: string; // الرقم التعريفي المخصص من قبل الإدارة
-  generatedStudentCode?: string; // الكود الخاص بالطالب الذي يتم توليده عند قبول الإدارة
+  generatedStudentCode?: string; // الكود الخاص بالطالبة الذي يتم توليده عند قبول الإدارة
+  generatedThursdayCode?: string; // رقم يوم الخميس المولد عند القبول
   birthDate?: string;
   academicGrade?: string;
   nationalId?: string;
@@ -88,6 +105,7 @@ export interface Registration {
   studentIdCreated?: string; // Set when approved
 }
 
+export type RecitationCategory = 'quran' | 'hadith';
 export type RecitationType = 'new_memorization' | 'near_review' | 'far_review' | 'recitation';
 export type PerformanceGrade = 'excellent' | 'very_good' | 'good' | 'acceptable' | 'needs_repeat';
 
@@ -95,18 +113,23 @@ export interface MemorizationRecord {
   id: string;
   studentId: string;
   studentName: string;
+  studentNumber?: string;
   circleId?: string;
   date: string; // YYYY-MM-DD
+  category?: RecitationCategory; // قرآن أو حديث (الافتراضي قرآن)
   type: RecitationType;
-  surahName: string;
+  surahName: string; // اسم السورة أو اسم الكتاب الحديثي للعرض الموحد
   surahNumber: number;
   fromAyah: number;
   toAyah: number;
   pagesCount: number;
+  hadithBook?: string; // الأربعون النووية، رياض الصالحين، حصاد سعيد جابي
+  hadithNumberOrTitle?: string; // رقم أو عنوان الحديث المسمّع
   masteryScore: number; // 1 to 5
   tajweedScore: number; // 1 to 5
   grade: PerformanceGrade;
   teacherId?: string;
+  teacherNumber?: string;
   teacherName: string;
   teacherNotes?: string;
   nextAssignment?: string;
@@ -114,19 +137,84 @@ export interface MemorizationRecord {
   createdAt: string;
 }
 
-export type AttendanceStatus = 'present' | 'absent' | 'late' | 'excused';
+export type AttendanceStatus = 'early_present' | 'present' | 'absent' | 'late' | 'excused';
 
 export interface AttendanceRecord {
   id: string;
   studentId: string;
+  studentNumber?: string;
+  thursdayExamNumber?: string;
   studentName: string;
   circleId?: string;
   circleName?: string;
   date: string; // YYYY-MM-DD
   status: AttendanceStatus;
+  earlyCheckInTime?: string; // وقت الحضور باكراً
+  stayedUntilEnd?: boolean; // حضور لآخر الدوام
+  checkOutTime?: string; // وقت الانصراف آخر الدوام
   lateMinutes?: number;
   excuseReason?: string;
   markedBy?: string;
+  createdAt: string;
+}
+
+export interface TeacherAttendanceRecord {
+  id: string;
+  teacherId: string;
+  teacherNumber: string;
+  teacherName: string;
+  circleId?: string;
+  circleName?: string;
+  date: string; // YYYY-MM-DD
+  status: AttendanceStatus;
+  earlyCheckInTime?: string; // حضور الآنسة باكراً
+  stayedUntilEnd: boolean; // حضور لآخر الدوام
+  checkOutTime?: string;
+  notes?: string;
+  createdAt: string;
+}
+
+export interface PostCircleLesson {
+  id: string;
+  teacherId: string;
+  teacherNumber: string;
+  teacherName: string;
+  circleId?: string;
+  circleName?: string;
+  date: string; // YYYY-MM-DD
+  lessonTitle: string; // عنوان الدرس بعد الحلقة
+  category: string; // عقيدة / فقه / سيرة / أخلاق وتزكية / آداب
+  summary: string; // محاور الدرس
+  attendeesCount: number;
+  studentFollowUpNotes?: string; // متابعة الطالبات في الدرس
+  createdAt: string;
+}
+
+export type ThursdayHarvestType =
+  | 'saeed_aljabi'
+  | 'hadith_40'
+  | 'riyad_salihin'
+  | 'khatmat_dabt'
+  | 'quran';
+
+export interface ThursdayHarvestRecord {
+  id: string;
+  studentId: string;
+  studentNumber: string;
+  thursdayExamNumber: string;
+  studentName: string;
+  circleId?: string;
+  circleName?: string;
+  date: string; // YYYY-MM-DD
+  harvestType: ThursdayHarvestType;
+  harvestLabel: string;
+  testedContent: string;
+  score: number; // 0 - 100
+  grade: PerformanceGrade;
+  examinerId?: string;
+  examinerNumber?: string;
+  examinerName: string;
+  notes?: string;
   createdAt: string;
 }
 

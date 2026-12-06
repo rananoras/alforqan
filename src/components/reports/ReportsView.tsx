@@ -33,9 +33,11 @@ export const ReportsView: React.FC<ReportsViewProps> = ({
   const [activeReportTab, setActiveReportTab] = useState<'cards' | 'certificates'>('cards');
 
   const filteredStudents = students.filter((s) => {
+    const q = searchQuery.toLowerCase();
     const matchesSearch =
-      s.fullName.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      s.studentNumber.toLowerCase().includes(searchQuery.toLowerCase());
+      s.fullName.toLowerCase().includes(q) ||
+      s.studentNumber.toLowerCase().includes(q) ||
+      (s.thursdayExamNumber || '').toLowerCase().includes(q);
     const matchesCircle = selectedCircle === 'all' || s.circleId === selectedCircle;
     return matchesSearch && matchesCircle;
   });
@@ -50,7 +52,7 @@ export const ReportsView: React.FC<ReportsViewProps> = ({
             <span>مركز التقارير والطباعة والشهادات الرسمية</span>
           </h2>
           <p className="text-xs text-slate-500">
-            إصدار وطباعة بطاقات الطلاب، شهادات إتمام الحفظ، إيصالات السداد، والتقارير الإحصائية
+            إصدار وطباعة بطاقات الطلاب، شهادات إتمام الحفظ، والتقارير الإحصائية
           </p>
         </div>
 

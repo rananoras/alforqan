@@ -4,12 +4,8 @@ import {
   BookOpen,
   Plus,
   Search,
-  Filter,
-  Star,
   Sparkles,
-  Calendar,
-  CheckCircle,
-  FileSpreadsheet,
+  ScrollText,
 } from 'lucide-react';
 
 interface MemorizationViewProps {
@@ -20,28 +16,36 @@ interface MemorizationViewProps {
 
 export const MemorizationView: React.FC<MemorizationViewProps> = ({
   memorizationRecords,
-  students,
   onOpenAddModal,
 }) => {
   const [searchStudent, setSearchStudent] = useState('');
+  const [selectedCategory, setSelectedCategory] = useState<'all' | 'quran' | 'hadith'>('all');
   const [selectedType, setSelectedType] = useState('all');
   const [selectedGrade, setSelectedGrade] = useState('all');
 
-  // Filter records
   const filteredRecords = memorizationRecords.filter((rec) => {
+    const recCat = rec.category || 'quran';
+    const matchesCategory = selectedCategory === 'all' || recCat === selectedCategory;
+
+    const q = searchStudent.toLowerCase();
     const matchesStudent =
-      rec.studentName.toLowerCase().includes(searchStudent.toLowerCase()) ||
-      rec.surahName.toLowerCase().includes(searchStudent.toLowerCase());
+      rec.studentName.toLowerCase().includes(q) ||
+      rec.surahName.toLowerCase().includes(q) ||
+      (rec.hadithNumberOrTitle && rec.hadithNumberOrTitle.toLowerCase().includes(q)) ||
+      (rec.studentNumber && rec.studentNumber.toLowerCase().includes(q));
 
     const matchesType = selectedType === 'all' || rec.type === selectedType;
     const matchesGrade = selectedGrade === 'all' || rec.grade === selectedGrade;
 
-    return matchesStudent && matchesType && matchesGrade;
+    return matchesCategory && matchesStudent && matchesType && matchesGrade;
   });
 
-  const totalPagesRecited = memorizationRecords.reduce((acc, r) => acc + (r.pagesCount || 0), 0);
+  const quranCount = memorizationRecords.filter((r) => (r.category || 'quran') === 'quran').length;
+  const hadithCount = memorizationRecords.filter((r) => r.category === 'hadith').length;
+  const totalPagesRecited = memorizationRecords
+    .filter((r) => (r.category || 'quran') === 'quran')
+    .reduce((acc, r) => acc + (r.pagesCount || 0), 0);
   const excellentCount = memorizationRecords.filter((r) => r.grade === 'excellent').length;
-  const newMemorizationCount = memorizationRecords.filter((r) => r.type === 'new_memorization').length;
 
   return (
     <div className="space-y-5 animate-in fade-in duration-300">
@@ -50,10 +54,10 @@ export const MemorizationView: React.FC<MemorizationViewProps> = ({
         <div>
           <h2 className="text-base sm:text-lg font-bold text-slate-800 font-quran flex items-center gap-2">
             <BookOpen className="w-5 h-5 text-emerald-800" />
-            <span>متابعة حلقات تحفيظ القرآن الكريم والتسميع اليومي</span>
+            <span>متابعة تسميع القرآن الكريم والحديث النبوي</span>
           </h2>
           <p className="text-xs text-slate-500">
-            رصد السور والآيات، تقييم درجات الإتقان والتجويد، ومتابعة الخطط اليومية للطلاب
+            رصد جلسات القرآن والحديث النبوي الشريف وتقييم الإتقان والتجويد وضبط الألفاظ
           </p>
         </div>
 
@@ -62,53 +66,65 @@ export const MemorizationView: React.FC<MemorizationViewProps> = ({
           className="px-3.5 py-1.5 bg-emerald-800 hover:bg-emerald-700 text-white text-xs font-bold rounded-lg shadow-sm transition-colors flex items-center gap-1.5 self-start sm:self-center"
         >
           <Plus className="w-4 h-4 text-amber-300" />
-          <span>رصد تسميع / مراجعة جديدة</span>
+          <span>رصد تسميع قرآن / حديث</span>
         </button>
       </div>
 
       {/* KPI Stats Grid */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         <div className="bg-white p-3.5 rounded-xl border border-slate-200 shadow-xs">
-          <span className="text-[11px] text-slate-500 font-semibold block">إجمالي جلسات التسميع</span>
-          <span className="text-2xl font-bold text-slate-800">{memorizationRecords.length}</span>
-          <span className="text-[10px] text-emerald-700 block mt-0.5 font-medium">جلسة موثقة بالنظام</span>
+          <span className="text-[11px] text-slate-500 font-semibold block">جلسات القرآن الكريم</span>
+          <span className="text-2xl font-bold text-emerald-800 font-mono tabular-nums">{quranCount}</span>
+          <span className="text-[10px] text-slate-400 block mt-0.5">{totalPagesRecited.toFixed(1)} وجه مصحف</span>
         </div>
 
         <div className="bg-white p-3.5 rounded-xl border border-slate-200 shadow-xs">
-          <span className="text-[11px] text-slate-500 font-semibold block">إجمالي الصفحات المسمعة</span>
-          <span className="text-2xl font-bold text-amber-600">{totalPagesRecited.toFixed(1)}</span>
-          <span className="text-[10px] text-amber-700 block mt-0.5 font-medium">وجه / صفحة مصحف</span>
+          <span className="text-[11px] text-slate-500 font-semibold block">جلسات الحديث النبوي</span>
+          <span className="text-2xl font-bold text-amber-600 font-mono tabular-nums">{hadithCount}</span>
+          <span className="text-[10px] text-slate-400 block mt-0.5">الأربعون ورياض الصالحين</span>
         </div>
 
         <div className="bg-white p-3.5 rounded-xl border border-slate-200 shadow-xs">
-          <span className="text-[11px] text-slate-500 font-semibold block">الحفظ الجديد (الدروس)</span>
-          <span className="text-2xl font-bold text-emerald-800">{newMemorizationCount}</span>
-          <span className="text-[10px] text-emerald-600 block mt-0.5 font-medium">درس حفظ جديد</span>
+          <span className="text-[11px] text-slate-500 font-semibold block">إجمالي الجلسات</span>
+          <span className="text-2xl font-bold text-slate-800 font-mono tabular-nums">{memorizationRecords.length}</span>
+          <span className="text-[10px] text-slate-400 block mt-0.5">موثقة بالنظام</span>
         </div>
 
         <div className="bg-white p-3.5 rounded-xl border border-slate-200 shadow-xs">
           <span className="text-[11px] text-slate-500 font-semibold block">نسبة الإتقان (ممتاز)</span>
-          <span className="text-2xl font-bold text-teal-700">
+          <span className="text-2xl font-bold text-teal-700 font-mono tabular-nums">
             {memorizationRecords.length > 0
               ? Math.round((excellentCount / memorizationRecords.length) * 100)
               : 100}
             %
           </span>
-          <span className="text-[10px] text-teal-600 block mt-0.5 font-medium">حفظ متقن ومثبت</span>
+          <span className="text-[10px] text-slate-400 block mt-0.5">حفظ متقن ومثبت</span>
         </div>
       </div>
 
       {/* Filter Toolbar */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-white p-3.5 rounded-xl shadow-xs border border-slate-200 text-xs">
+      <div className="grid grid-cols-1 sm:grid-cols-4 gap-3 bg-white p-3.5 rounded-xl shadow-xs border border-slate-200 text-xs">
         <div className="relative">
           <Search className="w-4 h-4 absolute right-3 top-2.5 text-slate-400" />
           <input
             type="text"
             value={searchStudent}
             onChange={(e) => setSearchStudent(e.target.value)}
-            placeholder="بحث باسم الطالب أو السورة..."
+            placeholder="بحث بالاسم، الرقم، السورة، الحديث..."
             className="w-full pr-9 pl-3 py-2 border border-slate-200 rounded-lg focus:ring-2 focus:ring-emerald-500"
           />
+        </div>
+
+        <div>
+          <select
+            value={selectedCategory}
+            onChange={(e) => setSelectedCategory(e.target.value as any)}
+            className="w-full px-3 py-2 border border-slate-200 rounded-lg focus:ring-2 focus:ring-emerald-500 font-bold"
+          >
+            <option value="all">القرآن والحديث معاً</option>
+            <option value="quran">تسميع القرآن فقط</option>
+            <option value="hadith">تسميع الحديث فقط</option>
+          </select>
         </div>
 
         <div>
@@ -145,7 +161,7 @@ export const MemorizationView: React.FC<MemorizationViewProps> = ({
       <div className="bg-white rounded-xl shadow-xs border border-slate-200 overflow-hidden">
         {filteredRecords.length === 0 ? (
           <div className="text-center py-12 text-slate-400 text-xs">
-            لا توجد سجلات تسميع مسجلة حالياً.
+            لا توجد سجلات تسميع مطابقة حالياً.
           </div>
         ) : (
           <div className="overflow-x-auto">
@@ -153,33 +169,19 @@ export const MemorizationView: React.FC<MemorizationViewProps> = ({
               <thead className="bg-slate-50 text-slate-700 font-semibold border-b border-slate-200">
                 <tr>
                   <th className="p-3.5">التاريخ</th>
-                  <th className="p-3.5">اسم الطالب</th>
-                  <th className="p-3.5">نوع الجلسة</th>
-                  <th className="p-3.5">السورة والمقدار</th>
-                  <th className="p-3.5">الإتقان والتجويد</th>
+                  <th className="p-3.5">الطالبة</th>
+                  <th className="p-3.5">المسار</th>
+                  <th className="p-3.5">المقدار / الحديث</th>
+                  <th className="p-3.5">التقييم</th>
                   <th className="p-3.5">التقدير</th>
-                  <th className="p-3.5">ملاحظات المعلم وخطة الغد</th>
+                  <th className="p-3.5">ملاحظات الآنسة</th>
                   <th className="p-3.5">النقاط</th>
-                  <th className="p-3.5">المعلم</th>
+                  <th className="p-3.5">الآنسة</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
                 {filteredRecords.map((r) => {
-                  const typeLabels: Record<string, string> = {
-                    new_memorization: 'حفظ جديد',
-                    near_review: 'مراجعة قريبة',
-                    far_review: 'مراجعة بعيدة',
-                    recitation: 'تلقين',
-                  };
-
-                  const gradeColors: Record<string, string> = {
-                    excellent: 'bg-emerald-100 text-emerald-800 border-emerald-200',
-                    very_good: 'bg-teal-100 text-teal-800 border-teal-200',
-                    good: 'bg-blue-100 text-blue-800 border-blue-200',
-                    acceptable: 'bg-amber-100 text-amber-800 border-amber-200',
-                    needs_repeat: 'bg-rose-100 text-rose-800 border-rose-200',
-                  };
-
+                  const isHadith = r.category === 'hadith';
                   const gradeLabels: Record<string, string> = {
                     excellent: 'ممتاز',
                     very_good: 'جيد جداً',
@@ -192,43 +194,37 @@ export const MemorizationView: React.FC<MemorizationViewProps> = ({
                     <tr key={r.id} className="hover:bg-slate-50 transition-colors">
                       <td className="p-3.5 font-mono text-slate-600 whitespace-nowrap">{r.date}</td>
                       <td className="p-3.5 font-bold text-slate-800">{r.studentName}</td>
-                      <td className="p-3.5">
-                        <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-emerald-50 text-emerald-800 border border-emerald-100">
-                          {typeLabels[r.type] || r.type}
+                      <td className="p-3.5 whitespace-nowrap">
+                        <span className={`inline-flex items-center gap-1 font-bold text-[11px] ${isHadith ? 'text-amber-700' : 'text-emerald-800'}`}>
+                          {isHadith ? <ScrollText className="w-3.5 h-3.5" /> : <BookOpen className="w-3.5 h-3.5" />}
+                          <span>{isHadith ? 'حديث' : 'قرآن'}</span>
                         </span>
                       </td>
                       <td className="p-3.5 font-medium text-emerald-950">
-                        سورة {r.surahName} (الآيات {r.fromAyah} إلى {r.toAyah})
-                        <span className="text-[10px] text-slate-400 block font-normal">
-                          {r.pagesCount} صفحة
-                        </span>
-                      </td>
-                      <td className="p-3.5 whitespace-nowrap">
-                        <div className="flex items-center gap-1 text-amber-500 font-bold">
-                          <span>★ {r.masteryScore}/5</span>
-                          <span className="text-slate-300">|</span>
-                          <span className="text-emerald-700 text-[11px]">تجويد: {r.tajweedScore}/5</span>
-                        </div>
-                      </td>
-                      <td className="p-3.5 whitespace-nowrap">
-                        <span
-                          className={`text-[10px] px-2 py-0.5 rounded border font-bold ${
-                            gradeColors[r.grade] || 'bg-slate-100 text-slate-700'
-                          }`}
-                        >
-                          {gradeLabels[r.grade] || r.grade}
-                        </span>
-                      </td>
-                      <td className="p-3.5 text-slate-600 max-w-xs">
-                        {r.teacherNotes && <p className="truncate">{r.teacherNotes}</p>}
-                        {r.nextAssignment && (
-                          <p className="text-[10px] text-emerald-800 font-semibold truncate">
-                            خطة الغد: {r.nextAssignment}
-                          </p>
+                        {isHadith ? (
+                          <div>
+                            <span className="font-bold text-amber-900 block">{r.hadithBook || 'حديث نبوي'}</span>
+                            <span className="text-[11px] text-slate-600">{r.hadithNumberOrTitle || r.surahName}</span>
+                          </div>
+                        ) : (
+                          <div>
+                            <span>سورة {r.surahName} (الآيات {r.fromAyah} - {r.toAyah})</span>
+                            <span className="text-[10px] text-slate-400 block">{r.pagesCount} صفحة</span>
+                          </div>
                         )}
-                        {!r.teacherNotes && !r.nextAssignment && <span className="text-slate-400">—</span>}
                       </td>
-                      <td className="p-3.5 whitespace-nowrap">
+                      <td className="p-3.5 whitespace-nowrap tabular-nums">
+                        <span className="text-amber-600 font-bold">★ {r.masteryScore}/5</span>
+                        <span className="text-slate-300 mx-1">·</span>
+                        <span className="text-emerald-700 text-[11px]">{r.tajweedScore}/5</span>
+                      </td>
+                      <td className="p-3.5 whitespace-nowrap font-semibold text-emerald-800">
+                        {gradeLabels[r.grade] || r.grade}
+                      </td>
+                      <td className="p-3.5 text-slate-600 max-w-xs truncate">
+                        {r.teacherNotes || r.nextAssignment || '—'}
+                      </td>
+                      <td className="p-3.5 whitespace-nowrap tabular-nums">
                         {r.pointsAwarded > 0 ? (
                           <span className="text-amber-600 font-bold flex items-center gap-0.5">
                             <Sparkles className="w-3 h-3 text-amber-500" />

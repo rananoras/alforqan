@@ -63,7 +63,9 @@ export const StudentProfileModal: React.FC<StudentProfileModalProps> = ({
   const files = studentFiles.filter((f) => f.studentId === student.id);
 
   // Compute attendance stats
-  const presentCount = studentAtts.filter((a) => a.status === 'present').length;
+  const presentCount = studentAtts.filter(
+    (a) => a.status === 'present' || a.status === 'early_present'
+  ).length;
   const lateCount = studentAtts.filter((a) => a.status === 'late').length;
   const absentCount = studentAtts.filter((a) => a.status === 'absent').length;
   const excusedCount = studentAtts.filter((a) => a.status === 'excused').length;
@@ -107,6 +109,11 @@ export const StudentProfileModal: React.FC<StudentProfileModalProps> = ({
                   <span className="bg-emerald-950/70 px-2 py-0.5 rounded text-amber-300 border border-emerald-700">
                     الرقم الأكاديمي: {student.studentNumber}
                   </span>
+                  {student.thursdayExamNumber && (
+                    <span className="bg-emerald-950/70 px-2 py-0.5 rounded text-emerald-200 border border-emerald-700">
+                      رقم الخميس: {student.thursdayExamNumber}
+                    </span>
+                  )}
                   <span>• {student.circleName || 'غير مسند لحلقة'}</span>
                   <span>• {student.academicGrade}</span>
                 </div>
@@ -232,6 +239,12 @@ export const StudentProfileModal: React.FC<StudentProfileModalProps> = ({
                       <span className="text-slate-500">الرقم الأكاديمي الثابت:</span>
                       <span className="font-mono font-bold text-amber-700">{student.studentNumber}</span>
                     </div>
+                    {student.thursdayExamNumber && (
+                      <div className="flex justify-between py-1 border-b border-slate-100">
+                        <span className="text-slate-500">الرقم التعريفي ليوم الخميس:</span>
+                        <span className="font-mono font-bold text-emerald-800">{student.thursdayExamNumber}</span>
+                      </div>
+                    )}
                     <div className="flex justify-between py-1 border-b border-slate-100">
                       <span className="text-slate-500">الهوية الوطنية / الإقامة:</span>
                       <span className="font-mono text-slate-800">{student.nationalId || 'غير مسجل'}</span>
@@ -269,10 +282,10 @@ export const StudentProfileModal: React.FC<StudentProfileModalProps> = ({
                     <div className="flex justify-between py-1 border-b border-slate-100">
                       <span className="text-slate-500">رقم هاتف الطالب / التواصل:</span>
                       <a
-                        href={`tel:${student.phone || student.guardianPhone}`}
+                        href={`tel:${student.phone || ''}`}
                         className="font-mono text-emerald-700 hover:underline font-bold"
                       >
-                        {student.phone || student.guardianPhone || 'غير مسجل'}
+                        {student.phone || 'غير مسجل'}
                       </a>
                     </div>
                     <div className="flex justify-between py-1 border-b border-slate-100">
@@ -348,11 +361,17 @@ export const StudentProfileModal: React.FC<StudentProfileModalProps> = ({
                           <td className="p-3 whitespace-nowrap text-slate-600 font-mono">{m.date}</td>
                           <td className="p-3">
                             <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-emerald-50 text-emerald-800">
-                              {m.type === 'new_memorization' ? 'حفظ جديد' : 'مراجعة'}
+                              {m.category === 'hadith'
+                                ? 'تسميع حديث'
+                                : m.type === 'new_memorization'
+                                ? 'حفظ جديد'
+                                : 'مراجعة'}
                             </span>
                           </td>
                           <td className="p-3 font-medium text-slate-900">
-                            سورة {m.surahName} (الآيات {m.fromAyah} إلى {m.toAyah})
+                            {m.category === 'hadith'
+                              ? `${m.hadithBook || 'حديث'}${m.hadithNumberOrTitle ? ` - ${m.hadithNumberOrTitle}` : ''}`
+                              : `سورة ${m.surahName} (الآيات ${m.fromAyah} إلى ${m.toAyah})`}
                           </td>
                           <td className="p-3">
                             <span className="text-amber-500 font-bold">★ {m.masteryScore}/5</span>
@@ -409,12 +428,14 @@ export const StudentProfileModal: React.FC<StudentProfileModalProps> = ({
                     <tbody className="divide-y divide-slate-100">
                       {studentAtts.map((a) => {
                         const statusColors: Record<string, string> = {
+                          early_present: 'bg-teal-100 text-teal-800',
                           present: 'bg-emerald-100 text-emerald-800',
                           absent: 'bg-rose-100 text-rose-800',
                           late: 'bg-amber-100 text-amber-800',
                           excused: 'bg-blue-100 text-blue-800',
                         };
                         const statusLabels: Record<string, string> = {
+                          early_present: 'حضور باكراً',
                           present: 'حاضر',
                           absent: 'غائب',
                           late: 'متأخر',
@@ -435,6 +456,8 @@ export const StudentProfileModal: React.FC<StudentProfileModalProps> = ({
                             <td className="p-3 text-slate-600">
                               {a.status === 'late'
                                 ? `تأخر ${a.lateMinutes || 0} دقيقة`
+                                : a.stayedUntilEnd
+                                ? `دوام كامل حتى آخر الدوام${a.earlyCheckInTime ? ` (${a.earlyCheckInTime})` : ''}`
                                 : a.excuseReason || '—'}
                             </td>
                             <td className="p-3 text-slate-400">{a.markedBy || 'معلم الحلقة'}</td>

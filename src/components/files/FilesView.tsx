@@ -110,7 +110,7 @@ export const FilesView: React.FC<FilesViewProps> = ({
             <option value="certificate">شهادات الحفظ والتفوق</option>
             <option value="id_document">وثائق الهوية</option>
             <option value="exam_sheet">استمارات الاختبار</option>
-            <option value="pledge_agreement">إقرارات أولياء الأمور</option>
+            <option value="pledge_agreement">إقرارات والتزامات الطالبات</option>
             <option value="medical">تقارير طبية</option>
           </select>
         </div>

@@ -229,7 +229,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                 className="w-full sm:w-1/2 px-3 py-2 border border-amber-300 bg-white rounded-lg font-mono font-bold text-slate-800 focus:ring-2 focus:ring-amber-500 uppercase"
               />
               <p className="text-[11px] text-amber-800">
-                هذا الرمز يُمنح من إدارة الجامع للطلاب أو أولياء الأمور الراغبين في التسجيل لإنشاء الحساب بالاسم والعمر، ولا يمكن إرسال الطلب بدونه لمنع التسجيلات العشوائية.
+                هذا الرمز يُمنح من إدارة الجامع للطلاب والطالبات الراغبين في التسجيل لإنشاء الحساب بالاسم والعمر، ولا يمكن إرسال الطلب بدونه لمنع التسجيلات العشوائية.
               </p>
             </div>
           </div>
@@ -306,7 +306,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
             <div>
               <h4 className="font-bold text-slate-800">سجل تدقيق العمليات (Audit Trail)</h4>
               <p className="text-[11px] text-slate-500">
-                توثيق كامل للعمليات الحساسة (إصدار الإيصالات، قبول الطلاب، وتعديلات النظام)
+                توثيق كامل للعمليات الحساسة (اعتماد التسجيل، قبول الطالبات، التسميع، وتعديلات النظام)
               </p>
             </div>
             <span className="text-xs bg-slate-100 text-slate-700 px-2 py-1 rounded font-mono">

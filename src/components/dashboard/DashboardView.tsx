@@ -63,7 +63,9 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
   // Attendance rate today
   const todayStr = new Date().toISOString().split('T')[0];
   const todayAttendance = attendanceRecords.filter((a) => a.date === todayStr);
-  const presentCount = todayAttendance.filter((a) => a.status === 'present').length;
+  const presentCount = todayAttendance.filter(
+    (a) => a.status === 'present' || a.status === 'early_present'
+  ).length;
   const attendanceRate =
     todayAttendance.length > 0
       ? Math.round((presentCount / todayAttendance.length) * 100)
@@ -314,8 +316,17 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                           <span className="text-[10px] text-slate-400">• {rec.date}</span>
                         </div>
                         <div className="text-[11px] text-emerald-800 font-medium">
-                          سورة {rec.surahName} (الآيات {rec.fromAyah} إلى {rec.toAyah})
-                          {rec.pagesCount ? ` • ${rec.pagesCount} صفحة` : ''}
+                          {rec.category === 'hadith' ? (
+                            <>
+                              حديث: {rec.hadithBook || 'كتاب الحديث'}
+                              {rec.hadithNumberOrTitle ? ` • ${rec.hadithNumberOrTitle}` : ''}
+                            </>
+                          ) : (
+                            <>
+                              سورة {rec.surahName} (الآيات {rec.fromAyah} إلى {rec.toAyah})
+                              {rec.pagesCount ? ` • ${rec.pagesCount} صفحة` : ''}
+                            </>
+                          )}
                         </div>
                       </div>
                     </div>

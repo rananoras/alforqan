@@ -137,3 +137,44 @@ export const DEFAULT_FEE_PLANS = [
   { id: 'plan-intensive', name: 'برنامج الإتقان والمكثف', amount: 200, period: 'شهرياً' },
   { id: 'plan-books', name: 'حقيبة المصحف ودفتر المتابعة', amount: 50, period: 'عند الطلب' },
 ];
+
+export const THURSDAY_HARVEST_TYPES = [
+  {
+    id: 'saeed_aljabi' as const,
+    label: 'حصاد سعيد جابي',
+    description: 'الحصاد الأسبوعي الشامل لمقررات جامع سعيد الجابي',
+    placeholder: 'مثال: سورة يس + 5 أحاديث + متن الضبط',
+  },
+  {
+    id: 'hadith_40' as const,
+    label: 'حصاد حديث ٤٠',
+    description: 'تسميع واختبار أحاديث الأربعين النووية',
+    placeholder: 'مثال: الأحاديث من 1 إلى 15 (الأربعون النووية)',
+  },
+  {
+    id: 'riyad_salihin' as const,
+    label: 'حصاد رياض صالحين',
+    description: 'تسميع ومراجعة أبواب كتاب رياض الصالحين',
+    placeholder: 'مثال: باب الإخلاص وإحضار النية — 8 أحاديث',
+  },
+  {
+    id: 'khatmat_dabt' as const,
+    label: 'حصاد ختمة الضبط',
+    description: 'اختبار تثبيت المتشابهات وضبط الحفظ والأجزاء',
+    placeholder: 'مثال: ضبط الأجزاء من 28 إلى 30',
+  },
+  {
+    id: 'quran' as const,
+    label: 'حصاد القران',
+    description: 'تسميع واختبار الحفظ القرآني الأسبوعي ليوم الخميس',
+    placeholder: 'مثال: سورة الكهف كاملة (أو جزء عم)',
+  },
+];
+
+export const HADITH_BOOKS = [
+  'الأربعون النووية (حديث ٤٠)',
+  'رياض الصالحين',
+  'مقرر حصاد سعيد الجابي',
+  'مختارات من الصحيحين',
+];
+

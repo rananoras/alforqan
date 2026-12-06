@@ -12,18 +12,38 @@ service cloud.firestore {
       allow read, write: if true;
     }
 
+    // Teachers (آنسات) collection
+    match /teachers/{teacherId} {
+      allow read, write: if true;
+    }
+
     // Circles collection
     match /circles/{circleId} {
       allow read, write: if true;
     }
 
-    // Quran Memorization records
+    // Quran & Hadith Memorization records
     match /memorization_records/{recordId} {
       allow read, write: if true;
     }
 
-    // Attendance records
+    // Student Attendance records
     match /attendance_records/{attendanceId} {
+      allow read, write: if true;
+    }
+
+    // Teacher Attendance records
+    match /teacher_attendance/{attendanceId} {
+      allow read, write: if true;
+    }
+
+    // Post-circle lessons follow-up
+    match /post_circle_lessons/{lessonId} {
+      allow read, write: if true;
+    }
+
+    // Thursday Harvest records
+    match /thursday_harvests/{harvestId} {
       allow read, write: if true;
     }
 

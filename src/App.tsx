@@ -8,16 +8,24 @@ import { db, handleFirestoreError, OperationType } from './firebase';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import {
   Student,
+  Teacher,
   Circle,
   Registration,
   MemorizationRecord,
   AttendanceRecord,
+  TeacherAttendanceRecord,
+  PostCircleLesson,
+  ThursdayHarvestRecord,
   PointRecord,
   StudentFile,
   SystemSetting,
   AuditLog,
+  RecitationCategory,
 } from './types';
 import {
+  seedTeachersIfEmpty,
+  createTeacher,
+  updateTeacher,
   createStudent,
   updateStudent,
   archiveStudent,
@@ -27,6 +35,9 @@ import {
   reviewRegistration,
   recordMemorization,
   recordAttendanceEntry,
+  recordTeacherAttendance,
+  recordPostCircleLesson,
+  recordThursdayHarvest,
   awardPointsManual,
   uploadStudentFileRecord,
   toggleArchiveFile,
@@ -38,6 +49,7 @@ import { Navbar, MainRoute } from './components/layout/Navbar';
 import { Sidebar, NavTab } from './components/layout/Sidebar';
 import { DashboardView } from './components/dashboard/DashboardView';
 import { StudentsView } from './components/students/StudentsView';
+import { TeachersView } from './components/teachers/TeachersView';
 import { StudentProfileModal } from './components/students/StudentProfileModal';
 import { AddEditStudentModal } from './components/students/AddEditStudentModal';
 import { RegistrationsView } from './components/registrations/RegistrationsView';
@@ -45,6 +57,7 @@ import { NewRegistrationModal } from './components/registrations/NewRegistration
 import { MemorizationView } from './components/memorization/MemorizationView';
 import { AddMemorizationModal } from './components/memorization/AddMemorizationModal';
 import { AttendanceView } from './components/attendance/AttendanceView';
+import { ThursdayView } from './components/thursday/ThursdayView';
 import { PointsView } from './components/points/PointsView';
 import { AwardPointsModal } from './components/points/AwardPointsModal';
 import { FilesView } from './components/files/FilesView';
@@ -62,15 +75,16 @@ import { Shield } from 'lucide-react';
 const REGISTRATIONS_CACHE_KEY = 'saeed_aljabi_registrations_cache_v2';
 
 function MainApp() {
-  const { currentUser, userProfile, activeRole, setActiveRole } = useAuth();
+  const { activeRole, setActiveRole } = useAuth();
 
-  // Route: 'home' (الموقع العام والتسجيل), 'admin' (لوحة الإدارة), 'teacher' (بوابة المعلم), 'student' (بوابة الطالب)
   const [currentRoute, setCurrentRoute] = useState<MainRoute>('home');
+  const [selectedTeacherParam, setSelectedTeacherParam] = useState<string>('');
   const [adminTab, setAdminTab] = useState<NavTab>('dashboard');
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
-  // Firestore Real-Time Data Collections with Local Storage Cache Fallback
+  // Firestore Real-Time Data Collections
   const [students, setStudents] = useState<Student[]>([]);
+  const [teachers, setTeachers] = useState<Teacher[]>([]);
   const [circles, setCircles] = useState<Circle[]>([]);
   const [registrations, setRegistrations] = useState<Registration[]>(() => {
     try {
@@ -81,6 +95,9 @@ function MainApp() {
   });
   const [memorizationRecords, setMemorizationRecords] = useState<MemorizationRecord[]>([]);
   const [attendanceRecords, setAttendanceRecords] = useState<AttendanceRecord[]>([]);
+  const [teacherAttendanceRecords, setTeacherAttendanceRecords] = useState<TeacherAttendanceRecord[]>([]);
+  const [postCircleLessons, setPostCircleLessons] = useState<PostCircleLesson[]>([]);
+  const [thursdayHarvests, setThursdayHarvests] = useState<ThursdayHarvestRecord[]>([]);
   const [pointsLedger, setPointsLedger] = useState<PointRecord[]>([]);
   const [studentFiles, setStudentFiles] = useState<StudentFile[]>([]);
   const [settings, setSettings] = useState<SystemSetting | null>(null);
@@ -94,6 +111,8 @@ function MainApp() {
   const [newRegModalOpen, setNewRegModalOpen] = useState(false);
   const [addMemModalOpen, setAddMemModalOpen] = useState(false);
   const [selectedStudentForMem, setSelectedStudentForMem] = useState<Student | null>(null);
+  const [memDefaultCategory, setMemDefaultCategory] = useState<RecitationCategory>('quran');
+  const [memTeacherCtx, setMemTeacherCtx] = useState<Teacher | null>(null);
   const [awardPointsModalOpen, setAwardPointsModalOpen] = useState(false);
   const [selectedStudentForPoints, setSelectedStudentForPoints] = useState<Student | null>(null);
   const [uploadFileModalOpen, setUploadFileModalOpen] = useState(false);
@@ -105,20 +124,27 @@ function MainApp() {
   const [printableStudent, setPrintableStudent] = useState<Student | null>(null);
   const [printableCertDetails, setPrintableCertDetails] = useState<any>(null);
 
-  // Sync route with window.location.hash and pathname for GitHub Pages & direct routes
+  // Sync route with window.location.hash and pathname
   useEffect(() => {
     const parseCurrentRoute = () => {
-      const hash = window.location.hash.toLowerCase();
-      const path = window.location.pathname.toLowerCase();
+      const hash = window.location.hash;
+      const hashLower = hash.toLowerCase();
+      const pathLower = window.location.pathname.toLowerCase();
       const searchParams = new URLSearchParams(window.location.search);
       const queryParam = (searchParams.get('p') || '').toLowerCase();
-
-      const combined = `${hash} ${path} ${queryParam}`;
+      const combined = `${hashLower} ${pathLower} ${queryParam}`;
 
       if (combined.includes('admin')) {
         setCurrentRoute('admin');
+      } else if (combined.includes('thursday')) {
+        setCurrentRoute('thursday');
       } else if (combined.includes('teacher')) {
         setCurrentRoute('teacher');
+        // Extract optional teacher number/id after /teacher/
+        const match = hash.match(/teacher\/([^/?#]+)/i);
+        if (match && match[1]) {
+          setSelectedTeacherParam(decodeURIComponent(match[1]));
+        }
       } else if (combined.includes('student')) {
         setCurrentRoute('student');
       } else {
@@ -135,15 +161,23 @@ function MainApp() {
     };
   }, []);
 
-  const navigateToRoute = (route: MainRoute) => {
+  const navigateToRoute = (route: MainRoute, subParam?: string) => {
     setCurrentRoute(route);
     if (route === 'home') {
       window.location.hash = '#/';
+    } else if (route === 'teacher' && subParam) {
+      setSelectedTeacherParam(subParam);
+      window.location.hash = `#/teacher/${subParam}`;
     } else {
       window.location.hash = `#/${route}`;
     }
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
+
+  // Seed initial teachers & backfill Thursday codes once on mount
+  useEffect(() => {
+    seedTeachersIfEmpty();
+  }, []);
 
   // Subscriptions to Cloud Firestore
   useEffect(() => {
@@ -157,6 +191,17 @@ function MainApp() {
       (err) => handleFirestoreError(err, OperationType.LIST, 'students')
     );
 
+    const unsubTeachers = onSnapshot(
+      collection(db, 'teachers'),
+      (snap) => {
+        const list: Teacher[] = [];
+        snap.forEach((d) => list.push({ ...d.data(), id: d.id } as Teacher));
+        list.sort((a, b) => a.teacherNumber.localeCompare(b.teacherNumber));
+        setTeachers(list);
+      },
+      (err) => handleFirestoreError(err, OperationType.LIST, 'teachers')
+    );
+
     const unsubCircles = onSnapshot(
       collection(db, 'circles'),
       (snap) => {
@@ -167,7 +212,6 @@ function MainApp() {
       (err) => handleFirestoreError(err, OperationType.LIST, 'circles')
     );
 
-    // Registrations listener with cache sync
     const unsubRegs = onSnapshot(
       collection(db, 'registrations'),
       (snap) => {
@@ -175,11 +219,8 @@ function MainApp() {
         snap.forEach((d) => firestoreList.push({ ...d.data(), id: d.id } as Registration));
 
         setRegistrations((prev) => {
-          // Merge Firestore records with any locally submitted pending records
           const map = new Map<string, Registration>();
-          // Put cached/local first
           prev.forEach((r) => map.set(r.id, r));
-          // Put firestore over it
           firestoreList.forEach((r) => map.set(r.id, r));
           const merged = Array.from(map.values()).sort(
             (a, b) => new Date(b.submittedAt).getTime() - new Date(a.submittedAt).getTime()
@@ -200,6 +241,7 @@ function MainApp() {
       (snap) => {
         const list: MemorizationRecord[] = [];
         snap.forEach((d) => list.push({ ...d.data(), id: d.id } as MemorizationRecord));
+        list.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
         setMemorizationRecords(list);
       },
       (err) => handleFirestoreError(err, OperationType.LIST, 'memorization_records')
@@ -213,6 +255,36 @@ function MainApp() {
         setAttendanceRecords(list);
       },
       (err) => handleFirestoreError(err, OperationType.LIST, 'attendance_records')
+    );
+
+    const unsubTeacherAtt = onSnapshot(
+      collection(db, 'teacher_attendance'),
+      (snap) => {
+        const list: TeacherAttendanceRecord[] = [];
+        snap.forEach((d) => list.push({ ...d.data(), id: d.id } as TeacherAttendanceRecord));
+        setTeacherAttendanceRecords(list);
+      },
+      (err) => handleFirestoreError(err, OperationType.LIST, 'teacher_attendance')
+    );
+
+    const unsubLessons = onSnapshot(
+      collection(db, 'post_circle_lessons'),
+      (snap) => {
+        const list: PostCircleLesson[] = [];
+        snap.forEach((d) => list.push({ ...d.data(), id: d.id } as PostCircleLesson));
+        setPostCircleLessons(list);
+      },
+      (err) => handleFirestoreError(err, OperationType.LIST, 'post_circle_lessons')
+    );
+
+    const unsubThursday = onSnapshot(
+      collection(db, 'thursday_harvests'),
+      (snap) => {
+        const list: ThursdayHarvestRecord[] = [];
+        snap.forEach((d) => list.push({ ...d.data(), id: d.id } as ThursdayHarvestRecord));
+        setThursdayHarvests(list);
+      },
+      (err) => handleFirestoreError(err, OperationType.LIST, 'thursday_harvests')
     );
 
     const unsubPts = onSnapshot(
@@ -258,10 +330,14 @@ function MainApp() {
 
     return () => {
       unsubStudents();
+      unsubTeachers();
       unsubCircles();
       unsubRegs();
       unsubMem();
       unsubAtt();
+      unsubTeacherAtt();
+      unsubLessons();
+      unsubThursday();
       unsubPts();
       unsubFiles();
       unsubSettings();
@@ -269,7 +345,6 @@ function MainApp() {
     };
   }, []);
 
-  // Handlers for printing
   const handlePrintCard = (student: Student) => {
     setPrintableStudent(student);
     setPrintableMode('card');
@@ -286,7 +361,6 @@ function MainApp() {
     setPrintableOpen(true);
   };
 
-  // Submit Registration with Immediate Local + Firestore Update
   const handleRegisterStudent = async (data: any) => {
     const regId = await submitRegistration(data);
     const newReg: Registration = {
@@ -319,7 +393,6 @@ function MainApp() {
     return regId;
   };
 
-  // Review Registration with Immediate Status & Student Code Update
   const handleReviewRegistration = async (
     regId: string,
     status: 'approved' | 'rejected' | 'waitlist',
@@ -357,32 +430,87 @@ function MainApp() {
 
   return (
     <div className="min-h-screen bg-slate-50 flex flex-col font-sans">
-      {/* Top Navbar */}
       <Navbar
         currentRoute={currentRoute}
-        onNavigateRoute={navigateToRoute}
+        onNavigateRoute={(r) => navigateToRoute(r)}
         onToggleSidebar={() => setSidebarOpen(!sidebarOpen)}
         pendingCount={pendingRegsCount}
       />
 
-      {/* VIEW 1: PUBLIC HOMEPAGE (الموقع العام المخصص للتسجيل والاستعلام) */}
+      {/* VIEW 1: HOMEPAGE */}
       {currentRoute === 'home' && (
         <main className="flex-1 max-w-7xl w-full mx-auto p-4 sm:p-6 lg:p-8">
           <PublicRegistrationHome
             circles={circles}
             registrations={registrations}
             students={students}
+            teachers={teachers}
             memorizationRecords={memorizationRecords}
+            thursdayHarvests={thursdayHarvests}
             adminRegistrationCode={settings?.adminRegistrationCode || 'JABY-2026'}
             onSubmitRegistration={handleRegisterStudent}
             onNavigateToAdmin={() => navigateToRoute('admin')}
-            onNavigateToTeacher={() => navigateToRoute('teacher')}
+            onNavigateToTeacher={(teacherId) => navigateToRoute('teacher', teacherId)}
+            onNavigateToThursday={() => navigateToRoute('thursday')}
             onNavigateToStudent={() => navigateToRoute('student')}
           />
         </main>
       )}
 
-      {/* VIEW 2: STUDENT PORTAL (بوابة الطالب لمتابعة الحفظ والحضور والنقاط) */}
+      {/* VIEW 2: DEDICATED PER-TEACHER PAGES (صفحة الآنسات) */}
+      {currentRoute === 'teacher' && (
+        <main className="flex-1 max-w-7xl w-full mx-auto p-4 sm:p-6 lg:p-8">
+          <TeacherPortalView
+            teachers={teachers}
+            circles={circles}
+            students={students}
+            memorizationRecords={memorizationRecords}
+            attendanceRecords={attendanceRecords}
+            teacherAttendanceRecords={teacherAttendanceRecords}
+            postCircleLessons={postCircleLessons}
+            selectedTeacherParam={selectedTeacherParam}
+            onSelectTeacherRoute={(teacherNumber) => navigateToRoute('teacher', teacherNumber)}
+            onSaveTeacherAttendance={recordTeacherAttendance}
+            onSaveStudentAttendance={recordAttendanceEntry}
+            onSavePostCircleLesson={recordPostCircleLesson}
+            onOpenAddMemorization={(st, cat = 'quran', teacher) => {
+              setSelectedStudentForMem(st || null);
+              setMemDefaultCategory(cat);
+              setMemTeacherCtx(teacher || null);
+              setAddMemModalOpen(true);
+            }}
+            onOpenAwardPoints={(st) => {
+              setSelectedStudentForPoints(st || null);
+              setAwardPointsModalOpen(true);
+            }}
+            onViewStudent={(st) => {
+              setSelectedStudentForProfile(st);
+              setProfileModalOpen(true);
+            }}
+            onNavigateToThursday={() => navigateToRoute('thursday')}
+          />
+        </main>
+      )}
+
+      {/* VIEW 3: DEDICATED THURSDAY HARVESTS INTERFACE (واجهة يوم الخميس) */}
+      {currentRoute === 'thursday' && (
+        <main className="flex-1 max-w-7xl w-full mx-auto p-4 sm:p-6 lg:p-8">
+          <ThursdayView
+            students={students}
+            teachers={teachers}
+            thursdayHarvests={thursdayHarvests}
+            attendanceRecords={attendanceRecords}
+            teacherAttendanceRecords={teacherAttendanceRecords}
+            onRecordHarvest={recordThursdayHarvest}
+            onUpdateStudentThursdayNumber={async (stId, num) => {
+              await updateStudent(stId, { thursdayExamNumber: num });
+            }}
+            onOpenTeacherPage={(teacherId) => navigateToRoute('teacher', teacherId)}
+          />
+        </main>
+      )}
+
+      {/* VIEW 4: STUDENT PORTAL */}
       {currentRoute === 'student' && (
         <main className="flex-1 max-w-7xl w-full mx-auto p-4 sm:p-6 lg:p-8">
           <StudentPortalView
@@ -396,38 +524,9 @@ function MainApp() {
         </main>
       )}
 
-      {/* VIEW 3: TEACHER PORTAL (بوابة المعلم للحلقات والطلاب والتسميع والتحضير) */}
-      {currentRoute === 'teacher' && (
-        <main className="flex-1 max-w-7xl w-full mx-auto p-4 sm:p-6 lg:p-8">
-          <TeacherPortalView
-            circles={circles}
-            students={students}
-            memorizationRecords={memorizationRecords}
-            attendanceRecords={attendanceRecords}
-            onOpenAddMemorization={(st) => {
-              setSelectedStudentForMem(st || null);
-              setAddMemModalOpen(true);
-            }}
-            onOpenAttendance={() => {
-              navigateToRoute('admin');
-              setAdminTab('attendance');
-            }}
-            onOpenAwardPoints={(st) => {
-              setSelectedStudentForPoints(st || null);
-              setAwardPointsModalOpen(true);
-            }}
-            onViewStudent={(st) => {
-              setSelectedStudentForProfile(st);
-              setProfileModalOpen(true);
-            }}
-          />
-        </main>
-      )}
-
-      {/* VIEW 4: ADMIN CONTROL PANEL (لوحة تحكم إدارة الجامع على رابط منفرد /admin) */}
+      {/* VIEW 5: ADMIN CONTROL PANEL (/admin) */}
       {currentRoute === 'admin' && (
         <div className="flex-1 flex max-w-7xl w-full mx-auto">
-          {/* Admin Sidebar Navigation */}
           <Sidebar
             currentTab={adminTab}
             onSelectTab={setAdminTab}
@@ -436,15 +535,13 @@ function MainApp() {
             pendingRegistrationsCount={pendingRegsCount}
           />
 
-          {/* Admin Main Workspace */}
           <main className="flex-1 p-4 sm:p-6 lg:p-8 min-w-0 overflow-y-auto">
-            {/* Admin Header Notice */}
             {activeRole !== 'admin' && (
               <div className="mb-5 p-3.5 bg-amber-50 border border-amber-200 rounded-2xl flex items-center justify-between text-xs text-amber-900">
                 <div className="flex items-center gap-2">
                   <Shield className="w-4 h-4 text-amber-600 shrink-0" />
                   <span>
-                    أنت تتصفح لوحة الإدارة بصلاحية «{activeRole}». يمكنك تفعيل دور المدير العام لمعاينة كامل الإعدادات والتحكم بالنظام.
+                    أنت تتصفح لوحة الإدارة بصلاحية «{activeRole}». يمكنك تفعيل دور المدير العام لمعاينة كامل الإعدادات.
                   </span>
                 </div>
                 <button
@@ -471,6 +568,8 @@ function MainApp() {
                 }}
                 onOpenAddMemorization={() => {
                   setSelectedStudentForMem(null);
+                  setMemDefaultCategory('quran');
+                  setMemTeacherCtx(null);
                   setAddMemModalOpen(true);
                 }}
                 onOpenAddAttendance={() => setAdminTab('attendance')}
@@ -502,6 +601,16 @@ function MainApp() {
               />
             )}
 
+            {adminTab === 'teachers' && (
+              <TeachersView
+                teachers={teachers}
+                circles={circles}
+                onAddTeacher={createTeacher}
+                onUpdateTeacher={updateTeacher}
+                onOpenTeacherPage={(teacherNumber) => navigateToRoute('teacher', teacherNumber)}
+              />
+            )}
+
             {adminTab === 'registrations' && (
               <RegistrationsView
                 registrations={registrations}
@@ -526,6 +635,8 @@ function MainApp() {
                 students={students}
                 onOpenAddModal={() => {
                   setSelectedStudentForMem(null);
+                  setMemDefaultCategory('quran');
+                  setMemTeacherCtx(null);
                   setAddMemModalOpen(true);
                 }}
               />
@@ -535,10 +646,28 @@ function MainApp() {
               <AttendanceView
                 circles={circles}
                 students={students}
+                teachers={teachers}
                 attendanceRecords={attendanceRecords}
+                teacherAttendanceRecords={teacherAttendanceRecords}
                 onSaveAttendanceEntry={async (data) => {
                   await recordAttendanceEntry(data);
                 }}
+                onSaveTeacherAttendance={recordTeacherAttendance}
+              />
+            )}
+
+            {adminTab === 'thursday' && (
+              <ThursdayView
+                students={students}
+                teachers={teachers}
+                thursdayHarvests={thursdayHarvests}
+                attendanceRecords={attendanceRecords}
+                teacherAttendanceRecords={teacherAttendanceRecords}
+                onRecordHarvest={recordThursdayHarvest}
+                onUpdateStudentThursdayNumber={async (stId, num) => {
+                  await updateStudent(stId, { thursdayExamNumber: num });
+                }}
+                onOpenTeacherPage={(teacherId) => navigateToRoute('teacher', teacherId)}
               />
             )}
 
@@ -577,7 +706,6 @@ function MainApp() {
               />
             )}
 
-            {/* الإعدادات وسجل التدقيق: للمدير فقط */}
             {adminTab === 'settings' && (
               <SettingsView
                 settings={settings}
@@ -590,7 +718,6 @@ function MainApp() {
       )}
 
       {/* MODALS */}
-      {/* 1. Add / Edit Student Modal */}
       <AddEditStudentModal
         isOpen={addStudentOpen}
         onClose={() => {
@@ -608,7 +735,6 @@ function MainApp() {
         }}
       />
 
-      {/* 2. Comprehensive Student Profile Dossier Modal */}
       <StudentProfileModal
         isOpen={profileModalOpen}
         onClose={() => {
@@ -627,11 +753,11 @@ function MainApp() {
         }}
         onOpenAddMemorization={(st) => {
           setSelectedStudentForMem(st);
+          setMemDefaultCategory('quran');
           setAddMemModalOpen(true);
         }}
       />
 
-      {/* 3. New Registration Modal */}
       <NewRegistrationModal
         isOpen={newRegModalOpen}
         onClose={() => setNewRegModalOpen(false)}
@@ -642,21 +768,23 @@ function MainApp() {
         defaultAdminCode={settings?.adminRegistrationCode || 'JABY-2026'}
       />
 
-      {/* 4. Add Memorization Session Modal */}
       <AddMemorizationModal
         isOpen={addMemModalOpen}
         onClose={() => {
           setAddMemModalOpen(false);
           setSelectedStudentForMem(null);
+          setMemTeacherCtx(null);
         }}
         students={students.filter((s) => s.status === 'active')}
         preselectedStudent={selectedStudentForMem}
+        defaultCategory={memDefaultCategory}
+        defaultTeacherName={memTeacherCtx?.fullName}
+        defaultTeacherNumber={memTeacherCtx?.teacherNumber}
         onSubmit={async (data) => {
           await recordMemorization(data);
         }}
       />
 
-      {/* 5. Award / Deduct Points Modal */}
       <AwardPointsModal
         isOpen={awardPointsModalOpen}
         onClose={() => {
@@ -678,7 +806,6 @@ function MainApp() {
         }}
       />
 
-      {/* 6. Upload Student File Modal */}
       <UploadFileModal
         isOpen={uploadFileModalOpen}
         onClose={() => {
@@ -692,7 +819,6 @@ function MainApp() {
         }}
       />
 
-      {/* 7. Printable Documents Modal */}
       <PrintableModal
         isOpen={printableOpen}
         onClose={() => setPrintableOpen(false)}

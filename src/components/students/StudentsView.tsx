@@ -103,7 +103,7 @@ export const StudentsView: React.FC<StudentsViewProps> = ({
             <span>سجلات طلاب جامع سعيد الجابي وحلقات التحفيظ</span>
           </h2>
           <p className="text-xs text-slate-500">
-            إدارة أرقام الطلاب الثابتة، السجلات الشاملة، الحلقات، والمدفوعات والنقاط
+            إدارة أرقام الطالبات الثابتة، أرقام يوم الخميس، الحلقات، ونقاط التميز
           </p>
         </div>
 
@@ -135,7 +135,7 @@ export const StudentsView: React.FC<StudentsViewProps> = ({
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="بحث بالاسم، الرقم الأكاديمي، أو جوال ولي الأمر..."
+            placeholder="بحث بالاسم، الرقم الأكاديمي، أو رقم يوم الخميس..."
             className="w-full pr-9 pl-3 py-2 border border-slate-200 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:outline-hidden"
           />
         </div>

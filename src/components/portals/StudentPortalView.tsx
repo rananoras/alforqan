@@ -112,10 +112,15 @@ export const StudentPortalView: React.FC<StudentPortalViewProps> = ({
             </div>
             <div className="flex flex-wrap items-center gap-2 mt-1 text-xs text-emerald-200">
               <span className="font-mono bg-emerald-950/70 text-amber-300 px-2 py-0.5 rounded border border-emerald-700">
-                الرقم الأكاديمي: {student.studentNumber}
+                الرقم التعريفي: {student.studentNumber}
               </span>
-              <span>• الحلقة: {student.circleName || 'حلقة الحفظ العام'}</span>
-              <span>• {student.academicGrade}</span>
+              {student.thursdayExamNumber && (
+                <span className="font-mono bg-amber-500/20 text-amber-200 px-2 py-0.5 rounded border border-amber-400/40">
+                  رقم الخميس: {student.thursdayExamNumber}
+                </span>
+              )}
+              <span>· الحلقة: {student.circleName || 'حلقة الحفظ العام'}</span>
+              <span>· {student.academicGrade}</span>
             </div>
           </div>
         </div>
@@ -125,7 +130,7 @@ export const StudentPortalView: React.FC<StudentPortalViewProps> = ({
           className="px-4 py-2 bg-amber-500 hover:bg-amber-400 text-emerald-950 font-bold text-xs rounded-xl shadow transition-colors flex items-center gap-1.5 self-start sm:self-center"
         >
           <Printer className="w-4 h-4" />
-          <span>طباعة بطاقة الطالب</span>
+          <span>طباعة البطاقة</span>
         </button>
       </div>
 
@@ -133,20 +138,20 @@ export const StudentPortalView: React.FC<StudentPortalViewProps> = ({
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs">
           <span className="text-[11px] text-slate-500 font-semibold block">الأجزاء المنجزة</span>
-          <span className="text-2xl font-bold text-amber-600">{student.completedJuz} / 30</span>
+          <span className="text-2xl font-bold text-amber-600 font-mono tabular-nums">{student.completedJuz} / 30</span>
           <span className="text-[10px] text-slate-400 block mt-0.5">جزء قرآني محفوظ</span>
         </div>
 
         <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs">
           <span className="text-[11px] text-slate-500 font-semibold block">نسبة الالتزام والحضور</span>
-          <span className="text-2xl font-bold text-emerald-700">{attRate}%</span>
-          <span className="text-[10px] text-emerald-600 block mt-0.5">مواظبة ممتازة</span>
+          <span className="text-2xl font-bold text-emerald-700 font-mono tabular-nums">{attRate}%</span>
+          <span className="text-[10px] text-emerald-600 block mt-0.5">حضور والتزام بالدوام</span>
         </div>
 
         <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs">
           <span className="text-[11px] text-slate-500 font-semibold block">نقاط التميز المكتسبة</span>
-          <span className="text-2xl font-bold text-purple-700">{student.totalPoints}</span>
-          <span className="text-[10px] text-purple-600 block mt-0.5">نقطة تميز سلوكية وحفظية</span>
+          <span className="text-2xl font-bold text-purple-700 font-mono tabular-nums">{student.totalPoints}</span>
+          <span className="text-[10px] text-purple-600 block mt-0.5">نقطة تميز</span>
         </div>
 
         <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs">
@@ -171,17 +176,22 @@ export const StudentPortalView: React.FC<StudentPortalViewProps> = ({
           </div>
           <div className="bg-white p-4 rounded-2xl border border-amber-200 text-xs text-slate-800 space-y-2">
             <p className="font-bold text-emerald-900">
-              {latestSession.nextAssignment || 'مواصلة حفظ السورة المقررة والمراجعة اليومية المنتظمة.'}
+              {latestSession.nextAssignment || 'مواصلة الحفظ والمراجعة اليومية المنتظمة.'}
             </p>
             {latestSession.teacherNotes && (
               <p className="text-slate-600 text-[11px]">
-                <strong>توجيه المعلم:</strong> {latestSession.teacherNotes}
+                <strong>توجيه الآنسة:</strong> {latestSession.teacherNotes}
               </p>
             )}
             <div className="flex items-center gap-3 pt-2 border-t border-slate-100 text-[10px] text-slate-400">
-              <span>آخر تسميع: سورة {latestSession.surahName} (الآيات {latestSession.fromAyah}-{latestSession.toAyah})</span>
-              <span>• التاريخ: {latestSession.date}</span>
-              <span>• الإتقان: ★ {latestSession.masteryScore}/5</span>
+              <span>
+                آخر تسميع:{' '}
+                {latestSession.category === 'hadith'
+                  ? `${latestSession.hadithBook || 'حديث'} — ${latestSession.hadithNumberOrTitle || latestSession.surahName}`
+                  : `سورة ${latestSession.surahName} (${latestSession.fromAyah}-${latestSession.toAyah})`}
+              </span>
+              <span>· التاريخ: {latestSession.date}</span>
+              <span>· الإتقان: ★ {latestSession.masteryScore}/5</span>
             </div>
           </div>
         </div>
@@ -194,7 +204,7 @@ export const StudentPortalView: React.FC<StudentPortalViewProps> = ({
           <div className="flex items-center justify-between pb-3 mb-3 border-b border-slate-100">
             <h4 className="font-bold text-xs sm:text-sm text-slate-800 flex items-center gap-2 font-quran">
               <BookOpen className="w-4 h-4 text-emerald-800" />
-              <span>سجل جلسات التسميع والمراجعة ({studentMems.length})</span>
+              <span>سجل تسميع القرآن والحديث ({studentMems.length})</span>
             </h4>
           </div>
 
@@ -209,10 +219,12 @@ export const StudentPortalView: React.FC<StudentPortalViewProps> = ({
                 >
                   <div>
                     <span className="font-bold text-slate-800 block">
-                      سورة {m.surahName} (الآيات {m.fromAyah} إلى {m.toAyah})
+                      {m.category === 'hadith'
+                        ? `${m.hadithBook || 'حديث'} — ${m.hadithNumberOrTitle || m.surahName}`
+                        : `سورة ${m.surahName} (الآيات ${m.fromAyah} إلى ${m.toAyah})`}
                     </span>
                     <span className="text-[10px] text-slate-400">
-                      {m.date} • {m.type === 'new_memorization' ? 'حفظ جديد' : 'مراجعة'}
+                      {m.date} · {m.category === 'hadith' ? 'تسميع حديث' : 'تسميع قرآن'}
                     </span>
                   </div>
                   <div className="text-left">
@@ -230,7 +242,7 @@ export const StudentPortalView: React.FC<StudentPortalViewProps> = ({
           <div className="flex items-center justify-between pb-3 mb-3 border-b border-slate-100">
             <h4 className="font-bold text-xs sm:text-sm text-slate-800 flex items-center gap-2 font-quran">
               <CalendarCheck className="w-4 h-4 text-blue-800" />
-              <span>سجل الحضور والغياب والانضباط ({studentAtts.length})</span>
+              <span>سجل الدوام (باكراً - لآخر الدوام) ({studentAtts.length})</span>
             </h4>
           </div>
 
@@ -240,10 +252,11 @@ export const StudentPortalView: React.FC<StudentPortalViewProps> = ({
             <div className="space-y-2.5 max-h-72 overflow-y-auto">
               {studentAtts.map((a) => {
                 const statusBadges: Record<string, { label: string; style: string }> = {
-                  present: { label: 'حاضر', style: 'bg-emerald-100 text-emerald-800' },
-                  absent: { label: 'غائب', style: 'bg-rose-100 text-rose-800' },
-                  late: { label: `متأخر (${a.lateMinutes || 0} دقيقة)`, style: 'bg-amber-100 text-amber-800' },
-                  excused: { label: `معذور (${a.excuseReason || 'عذر'})`, style: 'bg-blue-100 text-blue-800' },
+                  early_present: { label: 'حضور باكراً', style: 'bg-emerald-100 text-emerald-900' },
+                  present: { label: 'حاضرة', style: 'bg-emerald-100 text-emerald-800' },
+                  absent: { label: 'غائبة', style: 'bg-rose-100 text-rose-800' },
+                  late: { label: `متأخرة (${a.lateMinutes || 0} دقيقة)`, style: 'bg-amber-100 text-amber-800' },
+                  excused: { label: `معذورة (${a.excuseReason || 'عذر'})`, style: 'bg-blue-100 text-blue-800' },
                 };
                 const badge = statusBadges[a.status] || { label: a.status, style: 'bg-slate-100' };
 
@@ -254,8 +267,14 @@ export const StudentPortalView: React.FC<StudentPortalViewProps> = ({
                   >
                     <div>
                       <span className="font-mono text-slate-700 font-medium block">{a.date}</span>
+                      {(a.earlyCheckInTime || a.stayedUntilEnd) && (
+                        <span className="text-[10px] text-slate-500 font-mono">
+                          {a.earlyCheckInTime ? `دخول: ${a.earlyCheckInTime}` : ''}{' '}
+                          {a.stayedUntilEnd ? '· لآخر الدوام' : ''}
+                        </span>
+                      )}
                     </div>
-                    <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold ${badge.style}`}>
+                    <span className={`px-2.5 py-0.5 rounded-lg text-[10px] font-bold ${badge.style}`}>
                       {badge.label}
                     </span>
                   </div>

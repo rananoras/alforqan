@@ -7,14 +7,9 @@ import {
   Shield,
   Menu,
   X,
-  UserPlus,
-  Search,
-  Award,
-  Calendar,
-  ArrowRight,
 } from 'lucide-react';
 
-export type MainRoute = 'home' | 'admin' | 'teacher' | 'student';
+export type MainRoute = 'home' | 'admin' | 'teacher' | 'thursday' | 'student';
 
 interface NavbarProps {
   currentRoute: MainRoute;
@@ -38,7 +33,7 @@ export const Navbar: React.FC<NavbarProps> = ({
       setTimeout(() => {
         const el = document.getElementById(sectionId);
         if (el) el.scrollIntoView({ behavior: 'smooth' });
-      }, 100);
+      }, 120);
     } else {
       const el = document.getElementById(sectionId);
       if (el) el.scrollIntoView({ behavior: 'smooth' });
@@ -46,12 +41,19 @@ export const Navbar: React.FC<NavbarProps> = ({
     setMobileMenuOpen(false);
   };
 
+  const navLinkClass = (active: boolean) =>
+    `px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap shrink-0 transition-colors ${
+      active
+        ? 'bg-emerald-800/90 text-amber-300'
+        : 'text-emerald-100 hover:text-amber-300 hover:bg-emerald-900/60'
+    }`;
+
   return (
-    <header className="bg-emerald-950 text-white sticky top-0 z-40 shadow-md border-b border-emerald-800">
+    <header className="bg-emerald-950 text-white sticky top-0 z-40 shadow-md border-b border-emerald-800/90">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-16">
-          {/* Right side: Mosque Branding */}
-          <div className="flex items-center space-x-3 space-x-reverse">
+        <div className="flex items-center justify-between h-16 gap-3">
+          {/* Zone 1: Brand */}
+          <div className="flex items-center gap-2.5 shrink-0">
             {currentRoute === 'admin' && onToggleSidebar && (
               <button
                 onClick={onToggleSidebar}
@@ -67,106 +69,77 @@ export const Navbar: React.FC<NavbarProps> = ({
                 onNavigateRoute('home');
                 window.scrollTo({ top: 0, behavior: 'smooth' });
               }}
-              className="flex items-center space-x-3 space-x-reverse text-right group"
+              className="flex items-center gap-2.5 text-right group shrink-0"
             >
-              <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400 to-amber-600 flex items-center justify-center shadow-md border border-amber-300 group-hover:scale-105 transition-transform">
-                <BookOpen className="w-6 h-6 text-emerald-950" />
+              <div className="w-9 h-9 rounded-xl bg-amber-400 flex items-center justify-center shadow-xs shrink-0">
+                <BookOpen className="w-5 h-5 text-emerald-950" />
               </div>
-              <div>
-                <div className="flex items-center gap-2">
-                  <h1 className="font-bold text-base sm:text-lg tracking-wide text-amber-300 font-quran">
-                    جامع سعيد الجابي
-                  </h1>
-                  <span className="text-[10px] bg-amber-400/20 text-amber-300 px-2 py-0.5 rounded-full border border-amber-400/30 hidden sm:inline">
-                    حلقات القرآن الكريم
-                  </span>
-                </div>
-                <p className="text-[11px] text-emerald-200 hidden sm:block">
-                  مجمع التحفيظ والتربية الإيمانية
-                </p>
-              </div>
+              <span className="font-bold text-base sm:text-lg text-amber-300 font-quran whitespace-nowrap">
+                جامع سعيد الجابي
+              </span>
             </button>
           </div>
 
-          {/* Center: Simplified Navigation (Just like standard clean halaqat sites) */}
-          {currentRoute === 'home' ? (
-            <nav className="hidden md:flex items-center gap-1 text-xs">
-              <button
-                onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-                className="px-3 py-2 rounded-lg font-bold text-white hover:text-amber-300 hover:bg-emerald-900/60 transition-colors"
-              >
-                الرئيسية
-              </button>
-              <button
-                onClick={() => scrollToSection('circles-section')}
-                className="px-3 py-2 rounded-lg font-bold text-emerald-100 hover:text-amber-300 hover:bg-emerald-900/60 transition-colors flex items-center gap-1.5"
-              >
-                <Calendar className="w-3.5 h-3.5 text-amber-400" />
-                <span>الحلقات القرآنية</span>
-              </button>
-              <button
-                onClick={() => scrollToSection('register-section')}
-                className="px-3 py-2 rounded-lg font-bold text-emerald-100 hover:text-amber-300 hover:bg-emerald-900/60 transition-colors flex items-center gap-1.5"
-              >
-                <UserPlus className="w-3.5 h-3.5 text-amber-400" />
-                <span>التسجيل في الجامع</span>
-              </button>
-              <button
-                onClick={() => scrollToSection('inquiry-section')}
-                className="px-3 py-2 rounded-lg font-bold text-emerald-100 hover:text-amber-300 hover:bg-emerald-900/60 transition-colors flex items-center gap-1.5"
-              >
-                <Search className="w-3.5 h-3.5 text-amber-400" />
-                <span>استعلام ومتابعة الطالب</span>
-              </button>
-              <button
-                onClick={() => scrollToSection('honor-section')}
-                className="px-3 py-2 rounded-lg font-bold text-emerald-100 hover:text-amber-300 hover:bg-emerald-900/60 transition-colors flex items-center gap-1.5"
-              >
-                <Award className="w-3.5 h-3.5 text-amber-400" />
-                <span>لوحة الشرف</span>
-              </button>
-            </nav>
-          ) : (
-            <div className="hidden md:flex items-center gap-2">
-              <button
-                onClick={() => onNavigateRoute('home')}
-                className="px-3 py-1.5 bg-emerald-900/80 hover:bg-emerald-800 text-emerald-100 hover:text-white rounded-lg text-xs font-bold border border-emerald-700/60 transition-colors flex items-center gap-1.5"
-              >
-                <ArrowRight className="w-3.5 h-3.5" />
-                <span>العودة للموقع العام</span>
-              </button>
-              <span className="text-xs text-amber-300 font-semibold px-2 py-1 bg-emerald-900/40 rounded border border-emerald-800">
-                لوحة التحكم الإدارية
-              </span>
-            </div>
-          )}
+          {/* Zone 2: Concise Navigation Links (Single Row) */}
+          <nav className="hidden md:flex items-center gap-1">
+            <button
+              onClick={() => {
+                onNavigateRoute('home');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+              className={navLinkClass(currentRoute === 'home')}
+            >
+              الرئيسية
+            </button>
 
-          {/* Left side: Admin button & Simple login */}
-          <div className="flex items-center space-x-2 space-x-reverse">
-            {currentRoute === 'home' ? (
-              <button
-                onClick={() => onNavigateRoute('admin')}
-                className="px-3.5 py-2 bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-emerald-950 font-bold text-xs rounded-xl shadow-md transition-all active:scale-95 flex items-center gap-1.5 border border-amber-300"
-              >
-                <Shield className="w-3.5 h-3.5" />
-                <span>لوحة الإدارة</span>
-                {pendingCount > 0 && (
-                  <span className="bg-rose-600 text-white text-[10px] px-1.5 py-0.2 rounded-full font-bold animate-pulse">
-                    {pendingCount}
-                  </span>
-                )}
-              </button>
-            ) : (
-              <button
-                onClick={() => onNavigateRoute('home')}
-                className="px-3 py-1.5 bg-emerald-800 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl border border-emerald-600 transition-colors flex items-center gap-1"
-              >
-                <ArrowRight className="w-3.5 h-3.5" />
-                <span>الموقع العام</span>
-              </button>
-            )}
+            <button
+              onClick={() => onNavigateRoute('teacher')}
+              className={navLinkClass(currentRoute === 'teacher')}
+            >
+              صفحة الآنسات
+            </button>
 
-            {/* Quick Auth Button */}
+            <button
+              onClick={() => onNavigateRoute('thursday')}
+              className={navLinkClass(currentRoute === 'thursday')}
+            >
+              واجهة يوم الخميس
+            </button>
+
+            <button
+              onClick={() => onNavigateRoute('student')}
+              className={navLinkClass(currentRoute === 'student')}
+            >
+              بوابة الطالبات
+            </button>
+
+            <button
+              onClick={() => scrollToSection('register-section')}
+              className={navLinkClass(false)}
+            >
+              تسجيل الحساب
+            </button>
+          </nav>
+
+          {/* Zone 3: Primary CTA & Auth */}
+          <div className="flex items-center gap-2 shrink-0">
+            <button
+              onClick={() => onNavigateRoute('admin')}
+              className={`px-3.5 py-2 font-bold text-xs rounded-xl shadow-sm transition-colors flex items-center gap-1.5 whitespace-nowrap shrink-0 ${
+                currentRoute === 'admin'
+                  ? 'bg-amber-400 text-emerald-950'
+                  : 'bg-amber-500 hover:bg-amber-400 text-emerald-950'
+              }`}
+            >
+              <Shield className="w-3.5 h-3.5" />
+              <span>لوحة الإدارة</span>
+              {pendingCount > 0 && (
+                <span className="bg-emerald-950 text-amber-300 text-[10px] px-1.5 py-0.5 rounded-md font-mono tabular-nums">
+                  {pendingCount}
+                </span>
+              )}
+            </button>
+
             {currentUser ? (
               <button
                 onClick={() => logout()}
@@ -179,7 +152,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               <button
                 onClick={() => signInWithGoogle()}
                 disabled={loading}
-                className="hidden sm:flex items-center gap-1 px-2.5 py-1.5 bg-emerald-900/60 hover:bg-emerald-800 text-emerald-100 rounded-xl text-xs font-medium border border-emerald-800 transition-colors"
+                className="hidden sm:flex items-center gap-1 px-2.5 py-1.5 bg-emerald-900/70 hover:bg-emerald-800 text-emerald-100 rounded-xl text-xs font-medium border border-emerald-800 transition-colors whitespace-nowrap shrink-0"
                 title="دخول المشرفين"
               >
                 <LogIn className="w-3.5 h-3.5 text-amber-300" />
@@ -187,10 +160,10 @@ export const Navbar: React.FC<NavbarProps> = ({
               </button>
             )}
 
-            {/* Mobile menu hamburger */}
             <button
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
               className="md:hidden p-2 rounded-xl text-emerald-200 hover:text-white hover:bg-emerald-800 transition-colors"
+              aria-label="القائمة"
             >
               {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
             </button>
@@ -198,73 +171,51 @@ export const Navbar: React.FC<NavbarProps> = ({
         </div>
       </div>
 
-      {/* Mobile Drawer Menu */}
+      {/* Mobile Drawer */}
       {mobileMenuOpen && (
-        <div className="md:hidden bg-emerald-950 border-t border-emerald-800 px-4 pt-3 pb-5 space-y-2 text-xs animate-in slide-in-from-top-2">
-          {currentRoute === 'home' ? (
-            <>
-              <button
-                onClick={() => {
-                  window.scrollTo({ top: 0, behavior: 'smooth' });
-                  setMobileMenuOpen(false);
-                }}
-                className="w-full text-right py-2 px-3 rounded-lg font-bold text-white hover:bg-emerald-900"
-              >
-                الرئيسية
-              </button>
-              <button
-                onClick={() => scrollToSection('circles-section')}
-                className="w-full text-right py-2 px-3 rounded-lg font-bold text-emerald-100 hover:bg-emerald-900 flex items-center gap-2"
-              >
-                <Calendar className="w-4 h-4 text-amber-400" />
-                <span>الحلقات القرآنية</span>
-              </button>
-              <button
-                onClick={() => scrollToSection('register-section')}
-                className="w-full text-right py-2 px-3 rounded-lg font-bold text-emerald-100 hover:bg-emerald-900 flex items-center gap-2"
-              >
-                <UserPlus className="w-4 h-4 text-amber-400" />
-                <span>التسجيل في الجامع</span>
-              </button>
-              <button
-                onClick={() => scrollToSection('inquiry-section')}
-                className="w-full text-right py-2 px-3 rounded-lg font-bold text-emerald-100 hover:bg-emerald-900 flex items-center gap-2"
-              >
-                <Search className="w-4 h-4 text-amber-400" />
-                <span>استعلام ومتابعة الطالب</span>
-              </button>
-              <button
-                onClick={() => scrollToSection('honor-section')}
-                className="w-full text-right py-2 px-3 rounded-lg font-bold text-emerald-100 hover:bg-emerald-900 flex items-center gap-2"
-              >
-                <Award className="w-4 h-4 text-amber-400" />
-                <span>لوحة الشرف</span>
-              </button>
-              <div className="pt-2 border-t border-emerald-900">
-                <button
-                  onClick={() => {
-                    onNavigateRoute('admin');
-                    setMobileMenuOpen(false);
-                  }}
-                  className="w-full py-2.5 px-3 bg-amber-500 text-emerald-950 font-bold rounded-xl flex items-center justify-center gap-2"
-                >
-                  <Shield className="w-4 h-4" />
-                  <span>دخول لوحة الإدارة (/admin)</span>
-                </button>
-              </div>
-            </>
-          ) : (
-            <button
-              onClick={() => {
-                onNavigateRoute('home');
-                setMobileMenuOpen(false);
-              }}
-              className="w-full py-2.5 px-3 bg-emerald-800 text-white font-bold rounded-xl flex items-center justify-center gap-2"
-            >
-              <ArrowRight className="w-4 h-4" />
-              <span>العودة للموقع العام للجامع</span>
-            </button>
-          )}
+        <div className="md:hidden bg-emerald-950 border-t border-emerald-800 px-4 pt-3 pb-5 space-y-1.5 text-xs">
+          <button
+            onClick={() => {
+              onNavigateRoute('home');
+              setMobileMenuOpen(false);
+            }}
+            className="w-full text-right py-2.5 px-3 rounded-lg font-bold text-white hover:bg-emerald-900"
+          >
+            الرئيسية
+          </button>
+          <button
+            onClick={() => {
+              onNavigateRoute('teacher');
+              setMobileMenuOpen(false);
+            }}
+            className="w-full text-right py-2.5 px-3 rounded-lg font-bold text-emerald-100 hover:bg-emerald-900"
+          >
+            صفحة الآنسات (الدوام والتسميع والدروس)
+          </button>
+          <button
+            onClick={() => {
+              onNavigateRoute('thursday');
+              setMobileMenuOpen(false);
+            }}
+            className="w-full text-right py-2.5 px-3 rounded-lg font-bold text-amber-300 hover:bg-emerald-900"
+          >
+            واجهة يوم الخميس (الحصاد الخمسة والبحث بالرقم)
+          </button>
+          <button
+            onClick={() => {
+              onNavigateRoute('student');
+              setMobileMenuOpen(false);
+            }}
+            className="w-full text-right py-2.5 px-3 rounded-lg font-bold text-emerald-100 hover:bg-emerald-900"
+          >
+            بوابة الطالبات
+          </button>
+          <button
+            onClick={() => scrollToSection('register-section')}
+            className="w-full text-right py-2.5 px-3 rounded-lg font-bold text-emerald-100 hover:bg-emerald-900"
+          >
+            تسجيل الحساب
+          </button>
         </div>
       )}
     </header>
