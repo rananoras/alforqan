@@ -8,6 +8,14 @@ import {
   TeacherAttendanceRecord,
   PostCircleLesson,
   AttendanceStatus,
+  IbadatField,
+  DailyIbadatLog,
+  MosqueCourse,
+  CourseEnrollment,
+  VolunteerRequest,
+  RedeemOpportunity,
+  RedeemRequest,
+  TeacherPointRecord,
 } from '../../types';
 import {
   BookOpen,
@@ -23,7 +31,13 @@ import {
   BookMarked,
   CalendarDays,
   UserCheck,
+  Flame,
+  Gift,
+  GraduationCap,
 } from 'lucide-react';
+import { DailyIbadatPanel } from '../furqan/DailyIbadatPanel';
+import { WalletRedeemPanel } from '../furqan/WalletRedeemPanel';
+import { CoursesVolunteerPanel } from '../furqan/CoursesVolunteerPanel';
 
 interface TeacherPortalViewProps {
   teachers: Teacher[];
@@ -46,13 +60,43 @@ interface TeacherPortalViewProps {
   onOpenAwardPoints: (student?: Student) => void;
   onViewStudent: (student: Student) => void;
   onNavigateToThursday: () => void;
+  // Al-Furqan inspired props
+  ibadatFields?: IbadatField[];
+  dailyIbadatLogs?: DailyIbadatLog[];
+  courses?: MosqueCourse[];
+  courseEnrollments?: CourseEnrollment[];
+  volunteerRequests?: VolunteerRequest[];
+  redeemOpportunities?: RedeemOpportunity[];
+  redeemRequests?: RedeemRequest[];
+  teacherPointsLedger?: TeacherPointRecord[];
+  onSaveDailyIbadatLog?: (data: Omit<DailyIbadatLog, 'id' | 'updatedAt'>) => Promise<any>;
+  onEnrollCourse?: (
+    course: MosqueCourse,
+    personType: 'teacher' | 'student',
+    personId: string,
+    personNumber: string,
+    personName: string
+  ) => Promise<any>;
+  onCancelCourse?: (courseId: string, personId: string) => Promise<any>;
+  onJoinVolunteer?: (reqId: string, personKey: string, currentIds: string[]) => Promise<any>;
+  onSubmitVolunteerRequest?: (data: Omit<VolunteerRequest, 'id' | 'createdAt'>) => Promise<any>;
+  onRedeemOpportunity?: (
+    opp: RedeemOpportunity,
+    personType: 'teacher' | 'student',
+    personId: string,
+    personNumber: string,
+    personName: string
+  ) => Promise<any>;
 }
 
 type TeacherWorkspaceTab =
   | 'teacher_attendance'
   | 'student_attendance'
   | 'recitations'
-  | 'post_lesson';
+  | 'post_lesson'
+  | 'ibadat_camp'
+  | 'wallet'
+  | 'courses_volunteer';
 
 export const TeacherPortalView: React.FC<TeacherPortalViewProps> = ({
   teachers,
@@ -71,6 +115,20 @@ export const TeacherPortalView: React.FC<TeacherPortalViewProps> = ({
   onOpenAwardPoints,
   onViewStudent,
   onNavigateToThursday,
+  ibadatFields = [],
+  dailyIbadatLogs = [],
+  courses = [],
+  courseEnrollments = [],
+  volunteerRequests = [],
+  redeemOpportunities = [],
+  redeemRequests = [],
+  teacherPointsLedger = [],
+  onSaveDailyIbadatLog,
+  onEnrollCourse,
+  onCancelCourse,
+  onJoinVolunteer,
+  onSubmitVolunteerRequest,
+  onRedeemOpportunity,
 }) => {
   const activeTeachers = teachers.filter((t) => t.status === 'active');
   const displayTeachers = activeTeachers.length > 0 ? activeTeachers : teachers;
@@ -577,6 +635,42 @@ export const TeacherPortalView: React.FC<TeacherPortalViewProps> = ({
         >
           <BookMarked className="w-4 h-4 shrink-0" />
           <span>متابعة الدرس (درس بعد الحلقة)</span>
+        </button>
+
+        <button
+          onClick={() => setActiveTab('ibadat_camp')}
+          className={`px-3.5 sm:px-4 py-2.5 rounded-xl font-bold transition-colors flex items-center gap-1.5 whitespace-nowrap shrink-0 ${
+            activeTab === 'ibadat_camp'
+              ? 'bg-amber-500 text-emerald-950'
+              : 'text-slate-600 hover:bg-amber-50'
+          }`}
+        >
+          <Flame className="w-4 h-4 shrink-0" />
+          <span>معسكر همة</span>
+        </button>
+
+        <button
+          onClick={() => setActiveTab('wallet')}
+          className={`px-3.5 sm:px-4 py-2.5 rounded-xl font-bold transition-colors flex items-center gap-1.5 whitespace-nowrap shrink-0 ${
+            activeTab === 'wallet'
+              ? 'bg-amber-500 text-emerald-950'
+              : 'text-slate-600 hover:bg-amber-50'
+          }`}
+        >
+          <Gift className="w-4 h-4 shrink-0" />
+          <span>رصيدي وفرص الصرف</span>
+        </button>
+
+        <button
+          onClick={() => setActiveTab('courses_volunteer')}
+          className={`px-3.5 sm:px-4 py-2.5 rounded-xl font-bold transition-colors flex items-center gap-1.5 whitespace-nowrap shrink-0 ${
+            activeTab === 'courses_volunteer'
+              ? 'bg-emerald-800 text-white'
+              : 'text-slate-600 hover:bg-slate-100'
+          }`}
+        >
+          <GraduationCap className="w-4 h-4 shrink-0" />
+          <span>الدورات والطلبات</span>
         </button>
       </div>
 
@@ -1326,6 +1420,57 @@ export const TeacherPortalView: React.FC<TeacherPortalViewProps> = ({
           </div>
         </div>
       )}
+
+      {/* TAB 5: معسكر همة (DAILY IBADAT CAMP) */}
+      {activeTab === 'ibadat_camp' && onSaveDailyIbadatLog && (
+        <DailyIbadatPanel
+          personType="teacher"
+          personId={currentTeacher.id}
+          personNumber={currentTeacher.teacherNumber}
+          personName={currentTeacher.fullName}
+          fields={ibadatFields}
+          logs={dailyIbadatLogs}
+          onSaveLog={onSaveDailyIbadatLog}
+        />
+      )}
+
+      {/* TAB 6: الرصيد وفرص الصرف */}
+      {activeTab === 'wallet' && onRedeemOpportunity && (
+        <WalletRedeemPanel
+          personType="teacher"
+          personId={currentTeacher.id}
+          personNumber={currentTeacher.teacherNumber}
+          personName={currentTeacher.fullName}
+          currentBalance={currentTeacher.pointsBalance || 0}
+          opportunities={redeemOpportunities}
+          redeemHistory={redeemRequests}
+          ledgerRows={teacherPointsLedger
+            .filter((p) => p.teacherId === currentTeacher.id)
+            .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())}
+          onRedeem={onRedeemOpportunity}
+        />
+      )}
+
+      {/* TAB 7: الدورات والطلبات التطوعية */}
+      {activeTab === 'courses_volunteer' &&
+        onEnrollCourse &&
+        onCancelCourse &&
+        onJoinVolunteer &&
+        onSubmitVolunteerRequest && (
+          <CoursesVolunteerPanel
+            personType="teacher"
+            personId={currentTeacher.id}
+            personNumber={currentTeacher.teacherNumber}
+            personName={currentTeacher.fullName}
+            courses={courses}
+            enrollments={courseEnrollments}
+            volunteerRequests={volunteerRequests}
+            onEnrollCourse={onEnrollCourse}
+            onCancelCourse={onCancelCourse}
+            onJoinVolunteer={onJoinVolunteer}
+            onSubmitVolunteerRequest={onSubmitVolunteerRequest}
+          />
+        )}
     </div>
   );
 };

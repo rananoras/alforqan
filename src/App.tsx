@@ -21,9 +21,18 @@ import {
   SystemSetting,
   AuditLog,
   RecitationCategory,
+  IbadatField,
+  DailyIbadatLog,
+  MosqueCourse,
+  CourseEnrollment,
+  VolunteerRequest,
+  RedeemOpportunity,
+  RedeemRequest,
+  TeacherPointRecord,
 } from './types';
 import {
   seedTeachersIfEmpty,
+  seedFurqanModulesIfEmpty,
   createTeacher,
   updateTeacher,
   createStudent,
@@ -43,6 +52,20 @@ import {
   toggleArchiveFile,
   deleteStudentFile,
   updateSystemSettings,
+  createIbadatField,
+  toggleIbadatFieldActive,
+  saveDailyIbadatLog,
+  createMosqueCourse,
+  toggleCourseStatus,
+  enrollInCourse,
+  cancelCourseEnrollment,
+  createVolunteerRequest,
+  joinVolunteerTask,
+  updateVolunteerRequestStatus,
+  createRedeemOpportunity,
+  toggleRedeemOpportunityActive,
+  redeemPointsOpportunity,
+  awardTeacherPoints,
 } from './services/dbService';
 
 import { Navbar, MainRoute } from './components/layout/Navbar';
@@ -70,6 +93,9 @@ import { PrintableModal } from './components/print/PrintableModal';
 import { PublicRegistrationHome } from './components/public/PublicRegistrationHome';
 import { StudentPortalView } from './components/portals/StudentPortalView';
 import { TeacherPortalView } from './components/portals/TeacherPortalView';
+import { AdminIbadatFieldsView } from './components/furqan/AdminIbadatFieldsView';
+import { AdminCoursesVolunteerView } from './components/furqan/AdminCoursesVolunteerView';
+import { AdminRedeemConvertView } from './components/furqan/AdminRedeemConvertView';
 import { Shield } from 'lucide-react';
 
 const REGISTRATIONS_CACHE_KEY = 'saeed_aljabi_registrations_cache_v2';
@@ -102,6 +128,14 @@ function MainApp() {
   const [studentFiles, setStudentFiles] = useState<StudentFile[]>([]);
   const [settings, setSettings] = useState<SystemSetting | null>(null);
   const [auditLogs, setAuditLogs] = useState<AuditLog[]>([]);
+  const [ibadatFields, setIbadatFields] = useState<IbadatField[]>([]);
+  const [dailyIbadatLogs, setDailyIbadatLogs] = useState<DailyIbadatLog[]>([]);
+  const [courses, setCourses] = useState<MosqueCourse[]>([]);
+  const [courseEnrollments, setCourseEnrollments] = useState<CourseEnrollment[]>([]);
+  const [volunteerRequests, setVolunteerRequests] = useState<VolunteerRequest[]>([]);
+  const [redeemOpportunities, setRedeemOpportunities] = useState<RedeemOpportunity[]>([]);
+  const [redeemRequests, setRedeemRequests] = useState<RedeemRequest[]>([]);
+  const [teacherPointsLedger, setTeacherPointsLedger] = useState<TeacherPointRecord[]>([]);
 
   // Modals
   const [addStudentOpen, setAddStudentOpen] = useState(false);
@@ -174,9 +208,10 @@ function MainApp() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  // Seed initial teachers & backfill Thursday codes once on mount
+  // Seed initial teachers & Al-Furqan modules once on mount
   useEffect(() => {
     seedTeachersIfEmpty();
+    seedFurqanModulesIfEmpty();
   }, []);
 
   // Subscriptions to Cloud Firestore
@@ -328,6 +363,90 @@ function MainApp() {
       () => {}
     );
 
+    const unsubIbadatFields = onSnapshot(
+      collection(db, 'ibadat_fields'),
+      (snap) => {
+        const list: IbadatField[] = [];
+        snap.forEach((d) => list.push({ ...d.data(), id: d.id } as IbadatField));
+        setIbadatFields(list);
+      },
+      () => {}
+    );
+
+    const unsubDailyIbadat = onSnapshot(
+      collection(db, 'daily_ibadat_logs'),
+      (snap) => {
+        const list: DailyIbadatLog[] = [];
+        snap.forEach((d) => list.push({ ...d.data(), id: d.id } as DailyIbadatLog));
+        setDailyIbadatLogs(list);
+      },
+      () => {}
+    );
+
+    const unsubCourses = onSnapshot(
+      collection(db, 'courses'),
+      (snap) => {
+        const list: MosqueCourse[] = [];
+        snap.forEach((d) => list.push({ ...d.data(), id: d.id } as MosqueCourse));
+        list.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+        setCourses(list);
+      },
+      () => {}
+    );
+
+    const unsubEnrollments = onSnapshot(
+      collection(db, 'course_enrollments'),
+      (snap) => {
+        const list: CourseEnrollment[] = [];
+        snap.forEach((d) => list.push({ ...d.data(), id: d.id } as CourseEnrollment));
+        setCourseEnrollments(list);
+      },
+      () => {}
+    );
+
+    const unsubVolunteer = onSnapshot(
+      collection(db, 'volunteer_requests'),
+      (snap) => {
+        const list: VolunteerRequest[] = [];
+        snap.forEach((d) => list.push({ ...d.data(), id: d.id } as VolunteerRequest));
+        list.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+        setVolunteerRequests(list);
+      },
+      () => {}
+    );
+
+    const unsubRedeemOpps = onSnapshot(
+      collection(db, 'redeem_opportunities'),
+      (snap) => {
+        const list: RedeemOpportunity[] = [];
+        snap.forEach((d) => list.push({ ...d.data(), id: d.id } as RedeemOpportunity));
+        list.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+        setRedeemOpportunities(list);
+      },
+      () => {}
+    );
+
+    const unsubRedeemReqs = onSnapshot(
+      collection(db, 'redeem_requests'),
+      (snap) => {
+        const list: RedeemRequest[] = [];
+        snap.forEach((d) => list.push({ ...d.data(), id: d.id } as RedeemRequest));
+        list.sort((a, b) => new Date(b.redeemedAt).getTime() - new Date(a.redeemedAt).getTime());
+        setRedeemRequests(list);
+      },
+      () => {}
+    );
+
+    const unsubTeacherPts = onSnapshot(
+      collection(db, 'teacher_points_ledger'),
+      (snap) => {
+        const list: TeacherPointRecord[] = [];
+        snap.forEach((d) => list.push({ ...d.data(), id: d.id } as TeacherPointRecord));
+        setTeacherPointsLedger(list);
+      },
+      () => {}
+    );
+
     return () => {
       unsubStudents();
       unsubTeachers();
@@ -342,6 +461,14 @@ function MainApp() {
       unsubFiles();
       unsubSettings();
       unsubAudit();
+      unsubIbadatFields();
+      unsubDailyIbadat();
+      unsubCourses();
+      unsubEnrollments();
+      unsubVolunteer();
+      unsubRedeemOpps();
+      unsubRedeemReqs();
+      unsubTeacherPts();
     };
   }, []);
 
@@ -488,6 +615,20 @@ function MainApp() {
               setProfileModalOpen(true);
             }}
             onNavigateToThursday={() => navigateToRoute('thursday')}
+            ibadatFields={ibadatFields}
+            dailyIbadatLogs={dailyIbadatLogs}
+            courses={courses}
+            courseEnrollments={courseEnrollments}
+            volunteerRequests={volunteerRequests}
+            redeemOpportunities={redeemOpportunities}
+            redeemRequests={redeemRequests}
+            teacherPointsLedger={teacherPointsLedger}
+            onSaveDailyIbadatLog={saveDailyIbadatLog}
+            onEnrollCourse={enrollInCourse}
+            onCancelCourse={cancelCourseEnrollment}
+            onJoinVolunteer={joinVolunteerTask}
+            onSubmitVolunteerRequest={createVolunteerRequest}
+            onRedeemOpportunity={redeemPointsOpportunity}
           />
         </main>
       )}
@@ -506,6 +647,8 @@ function MainApp() {
               await updateStudent(stId, { thursdayExamNumber: num });
             }}
             onOpenTeacherPage={(teacherId) => navigateToRoute('teacher', teacherId)}
+            ibadatFields={ibadatFields}
+            dailyIbadatLogs={dailyIbadatLogs}
           />
         </main>
       )}
@@ -520,6 +663,19 @@ function MainApp() {
             pointsLedger={pointsLedger}
             studentFiles={studentFiles}
             onPrintCard={handlePrintCard}
+            ibadatFields={ibadatFields}
+            dailyIbadatLogs={dailyIbadatLogs}
+            courses={courses}
+            courseEnrollments={courseEnrollments}
+            volunteerRequests={volunteerRequests}
+            redeemOpportunities={redeemOpportunities}
+            redeemRequests={redeemRequests}
+            onSaveDailyIbadatLog={saveDailyIbadatLog}
+            onEnrollCourse={enrollInCourse}
+            onCancelCourse={cancelCourseEnrollment}
+            onJoinVolunteer={joinVolunteerTask}
+            onSubmitVolunteerRequest={createVolunteerRequest}
+            onRedeemOpportunity={redeemPointsOpportunity}
           />
         </main>
       )}
@@ -668,6 +824,43 @@ function MainApp() {
                   await updateStudent(stId, { thursdayExamNumber: num });
                 }}
                 onOpenTeacherPage={(teacherId) => navigateToRoute('teacher', teacherId)}
+                ibadatFields={ibadatFields}
+                dailyIbadatLogs={dailyIbadatLogs}
+              />
+            )}
+
+            {adminTab === 'ibadat_fields' && (
+              <AdminIbadatFieldsView
+                fields={ibadatFields}
+                onCreateField={createIbadatField}
+                onToggleActive={toggleIbadatFieldActive}
+              />
+            )}
+
+            {adminTab === 'courses_volunteer' && (
+              <AdminCoursesVolunteerView
+                courses={courses}
+                enrollments={courseEnrollments}
+                volunteerRequests={volunteerRequests}
+                onCreateCourse={createMosqueCourse}
+                onToggleCourseStatus={toggleCourseStatus}
+                onCreateVolunteerRequest={createVolunteerRequest}
+                onUpdateVolunteerStatus={updateVolunteerRequestStatus}
+              />
+            )}
+
+            {adminTab === 'redeem_convert' && (
+              <AdminRedeemConvertView
+                opportunities={redeemOpportunities}
+                redeemRequests={redeemRequests}
+                fields={ibadatFields}
+                dailyLogs={dailyIbadatLogs}
+                teachers={teachers}
+                students={students}
+                onCreateOpportunity={createRedeemOpportunity}
+                onToggleOpportunity={toggleRedeemOpportunityActive}
+                onAwardTeacherPoints={awardTeacherPoints}
+                onAwardStudentPoints={awardPointsManual}
               />
             )}
 
@@ -832,10 +1025,52 @@ function MainApp() {
   );
 }
 
+class AppErrorBoundary extends React.Component<
+  { children: React.ReactNode },
+  { hasError: boolean }
+> {
+  constructor(props: { children: React.ReactNode }) {
+    super(props);
+    this.state = { hasError: false };
+  }
+
+  static getDerivedStateFromError(): { hasError: boolean } {
+    return { hasError: true };
+  }
+
+  componentDidCatch(error: unknown) {
+    console.error('Application boundary caught error:', error);
+  }
+
+  render() {
+    if (this.state.hasError) {
+      return (
+        <div className="min-h-screen bg-slate-50 flex items-center justify-center p-6 text-center" dir="rtl">
+          <div className="max-w-md w-full bg-white rounded-3xl border border-slate-200 p-8 shadow-sm">
+            <h2 className="text-xl font-bold text-slate-900 mb-2">حدث خطأ غير متوقع</h2>
+            <p className="text-sm text-slate-600 mb-6">
+              يرجى تحديث الصفحة للمتابعة في نظام جامع سعيد الجابي.
+            </p>
+            <button
+              onClick={() => window.location.reload()}
+              className="px-5 py-2.5 bg-emerald-700 hover:bg-emerald-800 text-white rounded-xl text-sm font-bold transition-colors"
+            >
+              تحديث الصفحة
+            </button>
+          </div>
+        </div>
+      );
+    }
+    return this.props.children;
+  }
+}
+
 export default function App() {
   return (
-    <AuthProvider>
-      <MainApp />
-    </AuthProvider>
+    <AppErrorBoundary>
+      <AuthProvider>
+        <MainApp />
+      </AuthProvider>
+    </AppErrorBoundary>
   );
 }

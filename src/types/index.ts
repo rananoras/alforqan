@@ -55,6 +55,7 @@ export interface Teacher {
   circleName?: string;
   specialty?: string; // تحفيظ القرآن، حديث ٤٠، رياض الصالحين، ختمة الضبط
   status: 'active' | 'inactive';
+  pointsBalance?: number;
   notes?: string;
   createdAt: string;
   updatedAt?: string;
@@ -327,3 +328,126 @@ export interface QuranSurah {
   numberOfAyahs: number;
   revelationType: 'مكية' | 'مدنية';
 }
+
+// === AL-FURQAN INSPIRED FEATURES (معسكر همة / إنجازي / الدورات / الطلبات / فرص الصرف / الحصاد المخصص) ===
+
+export type IbadatInputType =
+  | 'checkbox'
+  | 'evenCounter'
+  | 'oddCounter'
+  | 'increment'
+  | 'pagesCounter'
+  | 'textarea';
+
+export interface IbadatField {
+  id: string;
+  groupName: string; // مثال: الصلوات والنوافل، القرآن والأذكار، المتابعة والعلم
+  label: string;
+  inputType: IbadatInputType;
+  audience: 'teacher' | 'student' | 'both';
+  pointsWeight: number;
+  isActive: boolean;
+  order: number;
+  createdAt: string;
+}
+
+export interface DailyIbadatLog {
+  id: string; // `${personType}_${personId}_${date}`
+  personType: 'teacher' | 'student';
+  personId: string;
+  personNumber: string;
+  personName: string;
+  date: string; // YYYY-MM-DD
+  values: Record<string, boolean | number | string>;
+  updatedAt: string;
+}
+
+export interface MosqueCourse {
+  id: string;
+  title: string;
+  instructorName: string;
+  startDate: string;
+  dayOfWeek: string;
+  time: string;
+  conditions?: string;
+  targetAudience: 'all' | 'students' | 'teachers';
+  allowCancel: boolean;
+  maxSeats: number;
+  status: 'open' | 'closed';
+  createdAt: string;
+}
+
+export interface CourseEnrollment {
+  id: string; // `${courseId}_${personId}`
+  courseId: string;
+  courseTitle: string;
+  personType: 'teacher' | 'student';
+  personId: string;
+  personNumber: string;
+  personName: string;
+  enrolledAt: string;
+}
+
+export interface VolunteerRequest {
+  id: string;
+  title: string;
+  description: string;
+  requestType: 'mosque_need' | 'personal_request';
+  targetAudience: 'all' | 'students' | 'teachers';
+  eventDate?: string;
+  pointsReward: number;
+  requesterId?: string;
+  requesterName?: string;
+  requesterType?: 'teacher' | 'student' | 'admin';
+  volunteersCount?: number;
+  volunteerIds?: string[];
+  status: 'open' | 'pending' | 'approved' | 'completed';
+  adminNotes?: string;
+  createdAt: string;
+}
+
+export interface RedeemOpportunity {
+  id: string;
+  title: string;
+  description?: string;
+  eventDate: string;
+  eventTime?: string;
+  pointsCost: number;
+  targetAudience: 'all' | 'students' | 'teachers';
+  isActive: boolean;
+  redeemedCount: number;
+  createdAt: string;
+}
+
+export interface RedeemRequest {
+  id: string;
+  opportunityId: string;
+  opportunityTitle: string;
+  personType: 'teacher' | 'student';
+  personId: string;
+  personNumber: string;
+  personName: string;
+  pointsCost: number;
+  status: 'confirmed' | 'completed';
+  redeemedAt: string;
+}
+
+export interface TeacherPointRecord {
+  id: string;
+  teacherId: string;
+  teacherName: string;
+  type: 'add' | 'deduct';
+  points: number;
+  reason: string;
+  eventKey: string;
+  awardedBy: string;
+  createdAt: string;
+}
+
+export interface CustomHarvestColumn {
+  id: string;
+  title: string;
+  fieldIds: string[];
+  audience: 'teacher' | 'student';
+}
+

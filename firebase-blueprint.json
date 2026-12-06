@@ -324,6 +324,119 @@
         "createdAt": { "type": "string" }
       },
       "required": ["studentId", "thursdayExamNumber", "date", "harvestType", "testedContent", "score", "createdAt"]
+    },
+    "IbadatField": {
+      "title": "IbadatField",
+      "description": "Custom daily habit/worship tracking field configured by admin",
+      "type": "object",
+      "properties": {
+        "groupName": { "type": "string", "maxLength": 128 },
+        "label": { "type": "string", "maxLength": 128 },
+        "inputType": { "type": "string", "enum": ["checkbox", "evenCounter", "oddCounter", "increment", "pagesCounter", "textarea"] },
+        "audience": { "type": "string", "enum": ["teacher", "student", "both"] },
+        "pointsWeight": { "type": "number" },
+        "isActive": { "type": "boolean" },
+        "order": { "type": "number" },
+        "createdAt": { "type": "string" }
+      },
+      "required": ["groupName", "label", "inputType", "audience", "isActive", "createdAt"]
+    },
+    "DailyIbadatLog": {
+      "title": "DailyIbadatLog",
+      "description": "Daily habit and worship achievement values for a student or teacher",
+      "type": "object",
+      "properties": {
+        "personType": { "type": "string", "enum": ["teacher", "student"] },
+        "personId": { "type": "string", "maxLength": 128 },
+        "personNumber": { "type": "string", "maxLength": 64 },
+        "personName": { "type": "string", "maxLength": 128 },
+        "date": { "type": "string", "maxLength": 32 },
+        "updatedAt": { "type": "string" }
+      },
+      "required": ["personType", "personId", "date", "updatedAt"]
+    },
+    "MosqueCourse": {
+      "title": "MosqueCourse",
+      "description": "Mosque educational course or workshop available for enrollment",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "maxLength": 160 },
+        "instructorName": { "type": "string", "maxLength": 128 },
+        "startDate": { "type": "string", "maxLength": 32 },
+        "dayOfWeek": { "type": "string", "maxLength": 32 },
+        "time": { "type": "string", "maxLength": 32 },
+        "conditions": { "type": "string", "maxLength": 500 },
+        "targetAudience": { "type": "string", "enum": ["all", "students", "teachers"] },
+        "allowCancel": { "type": "boolean" },
+        "maxSeats": { "type": "number" },
+        "status": { "type": "string", "enum": ["open", "closed"] },
+        "createdAt": { "type": "string" }
+      },
+      "required": ["title", "startDate", "dayOfWeek", "time", "status", "createdAt"]
+    },
+    "CourseEnrollment": {
+      "title": "CourseEnrollment",
+      "description": "Student or teacher enrollment in a mosque course",
+      "type": "object",
+      "properties": {
+        "courseId": { "type": "string", "maxLength": 128 },
+        "courseTitle": { "type": "string", "maxLength": 160 },
+        "personType": { "type": "string", "enum": ["teacher", "student"] },
+        "personId": { "type": "string", "maxLength": 128 },
+        "personNumber": { "type": "string", "maxLength": 64 },
+        "personName": { "type": "string", "maxLength": 128 },
+        "enrolledAt": { "type": "string" }
+      },
+      "required": ["courseId", "personType", "personId", "enrolledAt"]
+    },
+    "VolunteerRequest": {
+      "title": "VolunteerRequest",
+      "description": "Voluntary mosque opportunity or participant request",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "maxLength": 160 },
+        "description": { "type": "string", "maxLength": 600 },
+        "requestType": { "type": "string", "enum": ["mosque_need", "personal_request"] },
+        "targetAudience": { "type": "string", "enum": ["all", "students", "teachers"] },
+        "pointsReward": { "type": "number" },
+        "status": { "type": "string", "enum": ["open", "pending", "approved", "completed"] },
+        "createdAt": { "type": "string" }
+      },
+      "required": ["title", "requestType", "status", "createdAt"]
+    },
+    "RedeemOpportunity": {
+      "title": "RedeemOpportunity",
+      "description": "Points redemption opportunity published by administration",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "maxLength": 160 },
+        "description": { "type": "string", "maxLength": 400 },
+        "eventDate": { "type": "string", "maxLength": 32 },
+        "eventTime": { "type": "string", "maxLength": 32 },
+        "pointsCost": { "type": "number" },
+        "targetAudience": { "type": "string", "enum": ["all", "students", "teachers"] },
+        "isActive": { "type": "boolean" },
+        "redeemedCount": { "type": "number" },
+        "createdAt": { "type": "string" }
+      },
+      "required": ["title", "eventDate", "pointsCost", "targetAudience", "isActive", "createdAt"]
+    },
+    "RedeemRequest": {
+      "title": "RedeemRequest",
+      "description": "Points redemption log by student or teacher",
+      "type": "object",
+      "properties": {
+        "opportunityId": { "type": "string", "maxLength": 128 },
+        "opportunityTitle": { "type": "string", "maxLength": 160 },
+        "personType": { "type": "string", "enum": ["teacher", "student"] },
+        "personId": { "type": "string", "maxLength": 128 },
+        "personNumber": { "type": "string", "maxLength": 64 },
+        "personName": { "type": "string", "maxLength": 128 },
+        "pointsCost": { "type": "number" },
+        "status": { "type": "string", "enum": ["confirmed", "completed"] },
+        "redeemedAt": { "type": "string" }
+      },
+      "required": ["opportunityId", "personType", "personId", "pointsCost", "redeemedAt"]
     }
   },
   "firestore": {
@@ -390,6 +503,34 @@
     "/audit_logs/{logId}": {
       "schema": { "$ref": "AuditLog" },
       "description": "Audit trails for administrative actions"
+    },
+    "/ibadat_fields/{fieldId}": {
+      "schema": { "$ref": "IbadatField" },
+      "description": "Configurable daily habit and worship tracking fields"
+    },
+    "/daily_ibadat_logs/{logId}": {
+      "schema": { "$ref": "DailyIbadatLog" },
+      "description": "Daily habit logs per teacher or student"
+    },
+    "/courses/{courseId}": {
+      "schema": { "$ref": "MosqueCourse" },
+      "description": "Mosque educational courses and trainings"
+    },
+    "/course_enrollments/{enrollmentId}": {
+      "schema": { "$ref": "CourseEnrollment" },
+      "description": "Course registrations by students and teachers"
+    },
+    "/volunteer_requests/{reqId}": {
+      "schema": { "$ref": "VolunteerRequest" },
+      "description": "Mosque volunteer opportunities and personal requests"
+    },
+    "/redeem_opportunities/{oppId}": {
+      "schema": { "$ref": "RedeemOpportunity" },
+      "description": "Available reward/event opportunities for points redemption"
+    },
+    "/redeem_requests/{reqId}": {
+      "schema": { "$ref": "RedeemRequest" },
+      "description": "Confirmed points redemption records"
     }
   }
 }

@@ -76,6 +76,42 @@ service cloud.firestore {
       allow read, write: if true;
     }
 
+    // Ibadat & Daily Achievements Fields (معسكر همة وإنجازي)
+    match /ibadat_fields/{fieldId} {
+      allow read, write: if true;
+    }
+
+    match /daily_ibadat_logs/{logId} {
+      allow read, write: if true;
+    }
+
+    // Mosque Courses & Enrollments (الدورات)
+    match /courses/{courseId} {
+      allow read, write: if true;
+    }
+
+    match /course_enrollments/{enrollmentId} {
+      allow read, write: if true;
+    }
+
+    // Volunteer Requests (الطلبات التطوعية)
+    match /volunteer_requests/{reqId} {
+      allow read, write: if true;
+    }
+
+    // Redeem Opportunities, Requests & Teacher Points Ledger (فرص الصرف ورصيد المعلمات)
+    match /redeem_opportunities/{oppId} {
+      allow read, write: if true;
+    }
+
+    match /redeem_requests/{reqId} {
+      allow read, write: if true;
+    }
+
+    match /teacher_points_ledger/{ptId} {
+      allow read, write: if true;
+    }
+
     // Default catch-all
     match /{document=**} {
       allow read, write: if true;

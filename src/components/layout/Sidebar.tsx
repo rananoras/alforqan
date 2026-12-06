@@ -13,6 +13,9 @@ import {
   Settings,
   UserCheck,
   CalendarDays,
+  Flame,
+  Gift,
+  HeartHandshake,
 } from 'lucide-react';
 
 export type NavTab =
@@ -24,6 +27,9 @@ export type NavTab =
   | 'memorization'
   | 'attendance'
   | 'thursday'
+  | 'ibadat_fields'
+  | 'courses_volunteer'
+  | 'redeem_convert'
   | 'points'
   | 'files'
   | 'reports'
@@ -92,8 +98,26 @@ export const Sidebar: React.FC<SidebarProps> = ({
     },
     {
       id: 'thursday',
-      label: 'حصاد يوم الخميس',
+      label: 'حصاد يوم الخميس والحصاد المخصص',
       icon: <CalendarDays className="w-5 h-5" />,
+    },
+    {
+      id: 'ibadat_fields',
+      label: 'حقول الإنجاز (معسكر همة)',
+      icon: <Flame className="w-5 h-5" />,
+      roles: ['admin', 'staff'],
+    },
+    {
+      id: 'courses_volunteer',
+      label: 'إدارة الدورات والتطوع',
+      icon: <HeartHandshake className="w-5 h-5" />,
+      roles: ['admin', 'staff'],
+    },
+    {
+      id: 'redeem_convert',
+      label: 'صرف الرصيد وتحويل النقاط',
+      icon: <Gift className="w-5 h-5" />,
+      roles: ['admin', 'staff'],
     },
     {
       id: 'points',

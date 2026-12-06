@@ -5,6 +5,13 @@ import {
   AttendanceRecord,
   PointRecord,
   StudentFile,
+  IbadatField,
+  DailyIbadatLog,
+  MosqueCourse,
+  CourseEnrollment,
+  VolunteerRequest,
+  RedeemOpportunity,
+  RedeemRequest,
 } from '../../types';
 import {
   BookOpen,
@@ -19,7 +26,13 @@ import {
   Download,
   Star,
   CheckCircle,
+  Flame,
+  Gift,
+  GraduationCap,
 } from 'lucide-react';
+import { DailyIbadatPanel } from '../furqan/DailyIbadatPanel';
+import { WalletRedeemPanel } from '../furqan/WalletRedeemPanel';
+import { CoursesVolunteerPanel } from '../furqan/CoursesVolunteerPanel';
 
 interface StudentPortalViewProps {
   students: Student[];
@@ -28,6 +41,32 @@ interface StudentPortalViewProps {
   pointsLedger: PointRecord[];
   studentFiles: StudentFile[];
   onPrintCard: (student: Student) => void;
+  // Al-Furqan inspired props
+  ibadatFields?: IbadatField[];
+  dailyIbadatLogs?: DailyIbadatLog[];
+  courses?: MosqueCourse[];
+  courseEnrollments?: CourseEnrollment[];
+  volunteerRequests?: VolunteerRequest[];
+  redeemOpportunities?: RedeemOpportunity[];
+  redeemRequests?: RedeemRequest[];
+  onSaveDailyIbadatLog?: (data: Omit<DailyIbadatLog, 'id' | 'updatedAt'>) => Promise<any>;
+  onEnrollCourse?: (
+    course: MosqueCourse,
+    personType: 'teacher' | 'student',
+    personId: string,
+    personNumber: string,
+    personName: string
+  ) => Promise<any>;
+  onCancelCourse?: (courseId: string, personId: string) => Promise<any>;
+  onJoinVolunteer?: (reqId: string, personKey: string, currentIds: string[]) => Promise<any>;
+  onSubmitVolunteerRequest?: (data: Omit<VolunteerRequest, 'id' | 'createdAt'>) => Promise<any>;
+  onRedeemOpportunity?: (
+    opp: RedeemOpportunity,
+    personType: 'teacher' | 'student',
+    personId: string,
+    personNumber: string,
+    personName: string
+  ) => Promise<any>;
 }
 
 export const StudentPortalView: React.FC<StudentPortalViewProps> = ({
@@ -37,7 +76,21 @@ export const StudentPortalView: React.FC<StudentPortalViewProps> = ({
   pointsLedger,
   studentFiles,
   onPrintCard,
+  ibadatFields = [],
+  dailyIbadatLogs = [],
+  courses = [],
+  courseEnrollments = [],
+  volunteerRequests = [],
+  redeemOpportunities = [],
+  redeemRequests = [],
+  onSaveDailyIbadatLog,
+  onEnrollCourse,
+  onCancelCourse,
+  onJoinVolunteer,
+  onSubmitVolunteerRequest,
+  onRedeemOpportunity,
 }) => {
+  const [studentTab, setStudentTab] = useState<'overview' | 'my_achievements' | 'wallet' | 'courses_volunteer'>('overview');
   const activeStudents = students.filter((s) => s.status === 'active');
   const [selectedStudentId, setSelectedStudentId] = useState<string>(
     activeStudents[0]?.id || students[0]?.id || ''
@@ -136,6 +189,111 @@ export const StudentPortalView: React.FC<StudentPortalViewProps> = ({
         </button>
       </div>
 
+      {/* Portal Sub-Tabs (مستوحاة من بوابة الطالبات في الفرقان) */}
+      <div className="bg-white p-2 rounded-2xl border border-slate-200 shadow-xs flex overflow-x-auto sm:flex-wrap gap-1.5 text-xs">
+        <button
+          type="button"
+          onClick={() => setStudentTab('overview')}
+          className={`px-3.5 py-2.5 rounded-xl font-bold transition-colors flex items-center gap-1.5 whitespace-nowrap shrink-0 ${
+            studentTab === 'overview'
+              ? 'bg-emerald-800 text-white'
+              : 'text-slate-600 hover:bg-slate-100'
+          }`}
+        >
+          <BookOpen className="w-4 h-4 shrink-0" />
+          <span>سجل الحفظ والدوام</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setStudentTab('my_achievements')}
+          className={`px-3.5 py-2.5 rounded-xl font-bold transition-colors flex items-center gap-1.5 whitespace-nowrap shrink-0 ${
+            studentTab === 'my_achievements'
+              ? 'bg-amber-500 text-emerald-950'
+              : 'text-slate-600 hover:bg-amber-50'
+          }`}
+        >
+          <Flame className="w-4 h-4 shrink-0" />
+          <span>إنجازي اليومي</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setStudentTab('wallet')}
+          className={`px-3.5 py-2.5 rounded-xl font-bold transition-colors flex items-center gap-1.5 whitespace-nowrap shrink-0 ${
+            studentTab === 'wallet'
+              ? 'bg-amber-500 text-emerald-950'
+              : 'text-slate-600 hover:bg-amber-50'
+          }`}
+        >
+          <Gift className="w-4 h-4 shrink-0" />
+          <span>رصيدي وفرص الصرف</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setStudentTab('courses_volunteer')}
+          className={`px-3.5 py-2.5 rounded-xl font-bold transition-colors flex items-center gap-1.5 whitespace-nowrap shrink-0 ${
+            studentTab === 'courses_volunteer'
+              ? 'bg-emerald-800 text-white'
+              : 'text-slate-600 hover:bg-slate-100'
+          }`}
+        >
+          <GraduationCap className="w-4 h-4 shrink-0" />
+          <span>الدورات والطلبات</span>
+        </button>
+      </div>
+
+      {studentTab === 'my_achievements' && onSaveDailyIbadatLog && (
+        <DailyIbadatPanel
+          personType="student"
+          personId={student.id}
+          personNumber={student.studentNumber}
+          personName={student.fullName}
+          fields={ibadatFields}
+          logs={dailyIbadatLogs}
+          onSaveLog={onSaveDailyIbadatLog}
+        />
+      )}
+
+      {studentTab === 'wallet' && onRedeemOpportunity && (
+        <WalletRedeemPanel
+          personType="student"
+          personId={student.id}
+          personNumber={student.studentNumber}
+          personName={student.fullName}
+          currentBalance={student.totalPoints || 0}
+          opportunities={redeemOpportunities}
+          redeemHistory={redeemRequests}
+          ledgerRows={studentPts
+            .slice()
+            .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())}
+          onRedeem={onRedeemOpportunity}
+        />
+      )}
+
+      {studentTab === 'courses_volunteer' &&
+        onEnrollCourse &&
+        onCancelCourse &&
+        onJoinVolunteer &&
+        onSubmitVolunteerRequest && (
+          <CoursesVolunteerPanel
+            personType="student"
+            personId={student.id}
+            personNumber={student.studentNumber}
+            personName={student.fullName}
+            courses={courses}
+            enrollments={courseEnrollments}
+            volunteerRequests={volunteerRequests}
+            onEnrollCourse={onEnrollCourse}
+            onCancelCourse={onCancelCourse}
+            onJoinVolunteer={onJoinVolunteer}
+            onSubmitVolunteerRequest={onSubmitVolunteerRequest}
+          />
+        )}
+
+      {studentTab === 'overview' && (
+        <>
       {/* Quick Metrics */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs">
@@ -370,6 +528,8 @@ export const StudentPortalView: React.FC<StudentPortalViewProps> = ({
           )}
         </div>
       </div>
+        </>
+      )}
     </div>
   );
 };

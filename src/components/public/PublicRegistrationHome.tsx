@@ -22,6 +22,10 @@ import {
   KeyRound,
   CalendarDays,
   UserCheck,
+  FileText,
+  X,
+  Gift,
+  Flame,
 } from 'lucide-react';
 
 interface PublicRegistrationHomeProps {
@@ -75,6 +79,7 @@ export const PublicRegistrationHome: React.FC<PublicRegistrationHomeProps> = ({
   const [studentLatestMem, setStudentLatestMem] = useState<MemorizationRecord | null>(null);
   const [studentHarvestCount, setStudentHarvestCount] = useState(0);
   const [copiedCode, setCopiedCode] = useState(false);
+  const [guideModalOpen, setGuideModalOpen] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -249,9 +254,18 @@ export const PublicRegistrationHome: React.FC<PublicRegistrationHomeProps> = ({
               </button>
             )}
 
+            <button
+              type="button"
+              onClick={() => setGuideModalOpen(true)}
+              className="px-4 sm:px-5 py-2.5 sm:py-3 bg-white/15 hover:bg-white/25 text-white font-bold text-xs sm:text-sm rounded-xl border border-amber-300/60 transition-colors flex items-center justify-center gap-1.5 whitespace-nowrap col-span-2 sm:col-span-1"
+            >
+              <FileText className="w-4 h-4 text-amber-300 shrink-0" />
+              <span>عرض الملف التعريفي</span>
+            </button>
+
             <a
               href="#inquiry-section"
-              className="px-4 sm:px-5 py-2.5 sm:py-3 bg-emerald-950/80 hover:bg-emerald-900 text-emerald-100 font-semibold text-xs sm:text-sm rounded-xl border border-emerald-700 transition-colors flex items-center justify-center gap-1.5 whitespace-nowrap"
+              className="px-4 sm:px-5 py-2.5 sm:py-3 bg-emerald-950/80 hover:bg-emerald-900 text-emerald-100 font-semibold text-xs sm:text-sm rounded-xl border border-emerald-700 transition-colors flex items-center justify-center gap-1.5 whitespace-nowrap col-span-2 sm:col-span-1"
             >
               <Search className="w-4 h-4 text-amber-400 shrink-0" />
               <span>بحث بالرقم</span>
@@ -259,6 +273,110 @@ export const PublicRegistrationHome: React.FC<PublicRegistrationHomeProps> = ({
           </div>
         </div>
       </section>
+
+      {/* INTRODUCTORY GUIDE MODAL (الملف التعريفي - مستوحى من منصة الفرقان) */}
+      {guideModalOpen && (
+        <div
+          className="fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-xs flex items-center justify-center p-3 sm:p-6"
+          onClick={() => setGuideModalOpen(false)}
+        >
+          <div
+            className="bg-white rounded-3xl max-w-2xl w-full max-h-[88vh] overflow-y-auto shadow-2xl border border-amber-200"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="bg-gradient-to-l from-emerald-950 to-emerald-800 p-5 sm:p-6 text-white flex items-center justify-between sticky top-0 z-10">
+              <div className="flex items-center gap-2.5">
+                <BookOpen className="w-5 h-5 text-amber-300 shrink-0" />
+                <div>
+                  <h3 className="font-bold text-base sm:text-lg font-quran text-amber-300">
+                    الملف التعريفي لمنظومة جامع سعيد الجابي
+                  </h3>
+                  <p className="text-[11px] text-emerald-100">
+                    نحو سموٍّ علمي وروحي في حفظ كتاب الله وسنّة نبيه ﷺ
+                  </p>
+                </div>
+              </div>
+              <button
+                onClick={() => setGuideModalOpen(false)}
+                className="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-white transition-colors"
+                aria-label="إغلاق"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="p-5 sm:p-6 space-y-5 text-xs text-slate-700 leading-relaxed">
+              <div className="p-4 rounded-2xl bg-amber-50/70 border border-amber-200 space-y-1.5">
+                <h4 className="font-bold text-sm text-amber-900 font-quran flex items-center gap-1.5">
+                  <Sparkles className="w-4 h-4 text-amber-600" />
+                  <span>رؤيتنا في حلقات جامع سعيد الجابي</span>
+                </h4>
+                <p>
+                  تأهيل جيل قرآني متقن لحفظ كتاب الله وضبط متونه، يجمع بين الالتزام اليومي (معسكر همة للآنسات وإنجازي للطالبات)، والدوام الباكر حتى آخر الدوام، والمنافسة الإيمانية عبر الحصاد الأسبوعي ونظام النقاط وفرص الصرف.
+                </p>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div className="p-4 rounded-2xl border border-slate-200 bg-slate-50 space-y-1">
+                  <h5 className="font-bold text-emerald-900 flex items-center gap-1.5">
+                    <Flame className="w-4 h-4 text-amber-600" />
+                    <span>معسكر همة وإنجازي اليومي</span>
+                  </h5>
+                  <p className="text-slate-600">
+                    متابعة يومية وأسبوعية للنوافل والأذكار وورد التلاوة والحضور الباكر مع إحصاء دقيق وتحويل الإنجاز إلى نقاط رصيد.
+                  </p>
+                </div>
+
+                <div className="p-4 rounded-2xl border border-slate-200 bg-slate-50 space-y-1">
+                  <h5 className="font-bold text-emerald-900 flex items-center gap-1.5">
+                    <Gift className="w-4 h-4 text-amber-600" />
+                    <span>الرصيد وفرص الصرف</span>
+                  </h5>
+                  <p className="text-slate-600">
+                    رصيد نقاط مستقل لكل طالبة وآنسة قابل للاستبدال بالهدايا والرحلات والفعاليات التكريمية المعتمدة من الإدارة.
+                  </p>
+                </div>
+
+                <div className="p-4 rounded-2xl border border-slate-200 bg-slate-50 space-y-1">
+                  <h5 className="font-bold text-emerald-900 flex items-center gap-1.5">
+                    <GraduationCap className="w-4 h-4 text-emerald-700" />
+                    <span>الدورات والطلبات التطوعية</span>
+                  </h5>
+                  <p className="text-slate-600">
+                    التسجيل المباشر في الدورات العلمية والمهارية والمشاركة في اللجان التطوعية داخل الجامع.
+                  </p>
+                </div>
+
+                <div className="p-4 rounded-2xl border border-slate-200 bg-slate-50 space-y-1">
+                  <h5 className="font-bold text-emerald-900 flex items-center gap-1.5">
+                    <CalendarDays className="w-4 h-4 text-emerald-700" />
+                    <span>حصاد يوم الخميس الخمسة</span>
+                  </h5>
+                  <p className="text-slate-600">
+                    واجهة مخصصة لاختبارات: حصاد سعيد جابي، حديث ٤٠، رياض الصالحين، ختمة الضبط، وحصاد القرآن مع البحث بالرقم التعريفي.
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex flex-wrap items-center justify-end gap-2 pt-2 border-t border-slate-100">
+                <a
+                  href="#register-section"
+                  onClick={() => setGuideModalOpen(false)}
+                  className="px-4 py-2 bg-emerald-800 hover:bg-emerald-700 text-white font-bold rounded-xl transition-colors"
+                >
+                  تسجيل حساب جديد
+                </a>
+                <button
+                  onClick={() => setGuideModalOpen(false)}
+                  className="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl transition-colors"
+                >
+                  إغلاق الدليل
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* 2. STATS BAR */}
       <section className="grid grid-cols-2 md:grid-cols-4 gap-4">

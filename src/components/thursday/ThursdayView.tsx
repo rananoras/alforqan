@@ -7,6 +7,8 @@ import {
   PerformanceGrade,
   AttendanceRecord,
   TeacherAttendanceRecord,
+  IbadatField,
+  DailyIbadatLog,
 } from '../../types';
 import { THURSDAY_HARVEST_TYPES } from '../../data/quranData';
 import {
@@ -20,7 +22,9 @@ import {
   UserCheck,
   Edit2,
   Hash,
+  Columns3,
 } from 'lucide-react';
+import { CustomHarvestBuilder } from '../furqan/CustomHarvestBuilder';
 
 interface ThursdayViewProps {
   students: Student[];
@@ -33,6 +37,8 @@ interface ThursdayViewProps {
   ) => Promise<any>;
   onUpdateStudentThursdayNumber: (studentId: string, thursdayNumber: string) => Promise<void>;
   onOpenTeacherPage?: (teacherId: string) => void;
+  ibadatFields?: IbadatField[];
+  dailyIbadatLogs?: DailyIbadatLog[];
 }
 
 export const ThursdayView: React.FC<ThursdayViewProps> = ({
@@ -44,6 +50,8 @@ export const ThursdayView: React.FC<ThursdayViewProps> = ({
   onRecordHarvest,
   onUpdateStudentThursdayNumber,
   onOpenTeacherPage,
+  ibadatFields = [],
+  dailyIbadatLogs = [],
 }) => {
   const activeStudents = students.filter((s) => s.status !== 'archived');
 
@@ -52,7 +60,7 @@ export const ThursdayView: React.FC<ThursdayViewProps> = ({
   const [copiedId, setCopiedId] = useState<string | null>(null);
 
   // Active Harvest Filter Tab
-  const [activeTab, setActiveTab] = useState<'all' | ThursdayHarvestType | 'directory'>('all');
+  const [activeTab, setActiveTab] = useState<'all' | ThursdayHarvestType | 'directory' | 'custom_harvest'>('all');
 
   // Record Form State
   const [studentId, setStudentId] = useState(activeStudents[0]?.id || '');
@@ -434,6 +442,18 @@ export const ThursdayView: React.FC<ThursdayViewProps> = ({
           <Hash className="w-3.5 h-3.5 shrink-0" />
           <span>أرقام الطالبات ({activeStudents.length})</span>
         </button>
+
+        <button
+          onClick={() => setActiveTab('custom_harvest')}
+          className={`px-3.5 py-2 rounded-xl font-bold transition-colors flex items-center gap-1.5 whitespace-nowrap shrink-0 ${
+            activeTab === 'custom_harvest'
+              ? 'bg-emerald-900 text-amber-300'
+              : 'text-emerald-900 bg-emerald-50 hover:bg-emerald-100'
+          }`}
+        >
+          <Columns3 className="w-3.5 h-3.5 shrink-0" />
+          <span>الحصاد المخصص (إعداد الأعمدة)</span>
+        </button>
       </div>
 
       {successMsg && (
@@ -590,6 +610,13 @@ export const ThursdayView: React.FC<ThursdayViewProps> = ({
             </table>
           </div>
         </div>
+      ) : activeTab === 'custom_harvest' ? (
+        <CustomHarvestBuilder
+          fields={ibadatFields}
+          logs={dailyIbadatLogs}
+          teachers={teachers}
+          students={students}
+        />
       ) : (
         /* HARVEST RECORDING FORM & RESULTS TABLE */
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 min-w-0">
