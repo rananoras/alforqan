@@ -133,7 +133,7 @@ export const StudentProfileModal: React.FC<StudentProfileModalProps> = ({
           </div>
 
           {/* Quick Metrics Strip */}
-          <div className="grid grid-cols-4 gap-2 mt-4 pt-3 border-t border-emerald-700/60 text-center">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-4 pt-3 border-t border-emerald-700/60 text-center">
             <div className="bg-emerald-950/50 p-2 rounded-lg border border-emerald-800">
               <span className="text-[10px] text-emerald-300 block">الأجزاء المنجزة</span>
               <span className="text-sm font-bold text-amber-300">{student.completedJuz} / 30</span>
@@ -395,7 +395,7 @@ export const StudentProfileModal: React.FC<StudentProfileModalProps> = ({
           {activeTab === 'attendance' && (
             <div className="space-y-4">
               {/* Summary Badges */}
-              <div className="grid grid-cols-4 gap-2 text-center text-xs">
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center text-xs">
                 <div className="bg-emerald-50 p-2.5 rounded-xl border border-emerald-200 text-emerald-800 font-bold">
                   <span>حاضر: {presentCount}</span>
                 </div>
@@ -416,6 +416,7 @@ export const StudentProfileModal: React.FC<StudentProfileModalProps> = ({
                 </div>
               ) : (
                 <div className="border border-slate-200 rounded-xl overflow-hidden">
+                  <div className="overflow-x-auto">
                   <table className="w-full text-right text-xs">
                     <thead className="bg-slate-100 text-slate-700 font-semibold border-b border-slate-200">
                       <tr>
@@ -466,6 +467,7 @@ export const StudentProfileModal: React.FC<StudentProfileModalProps> = ({
                       })}
                     </tbody>
                   </table>
+                  </div>
                 </div>
               )}
             </div>

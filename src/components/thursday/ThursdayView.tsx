@@ -180,14 +180,14 @@ export const ThursdayView: React.FC<ThursdayViewProps> = ({
   return (
     <div className="space-y-6 animate-in fade-in duration-300">
       {/* 1. Thursday Header Banner */}
-      <div className="bg-gradient-to-r from-emerald-950 via-emerald-900 to-teal-950 text-white rounded-3xl p-6 sm:p-8 shadow-lg border border-emerald-700/60">
+      <div className="bg-gradient-to-r from-emerald-950 via-emerald-900 to-teal-950 text-white rounded-2xl sm:rounded-3xl p-4 sm:p-8 shadow-lg border border-emerald-700/60">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-          <div className="space-y-1.5">
+          <div className="space-y-1.5 min-w-0">
             <p className="text-xs font-bold text-amber-300 flex items-center gap-1.5">
-              <CalendarDays className="w-4 h-4" />
+              <CalendarDays className="w-4 h-4 shrink-0" />
               <span>الواجهة المستقلة ليوم الخميس والحصاد الأسبوعي</span>
             </p>
-            <h1 className="text-2xl sm:text-3xl font-bold font-quran text-white">
+            <h1 className="text-xl sm:text-3xl font-bold font-quran text-white">
               واجهة يوم الخميس — الحصاد الخمسة والأرقام الخاصة
             </h1>
             <p className="text-xs text-emerald-100 max-w-2xl">
@@ -195,20 +195,20 @@ export const ThursdayView: React.FC<ThursdayViewProps> = ({
             </p>
           </div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 text-center shrink-0">
-            <div className="bg-emerald-950/60 border border-emerald-800 rounded-xl px-4 py-2.5">
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 sm:gap-3 text-center shrink-0">
+            <div className="bg-emerald-950/60 border border-emerald-800 rounded-xl px-3 sm:px-4 py-2.5">
               <span className="text-[11px] text-emerald-200 block">طالبات بأرقام الخميس</span>
               <span className="text-lg font-bold font-mono tabular-nums text-amber-300">
                 {activeStudents.length}
               </span>
             </div>
-            <div className="bg-emerald-950/60 border border-emerald-800 rounded-xl px-4 py-2.5">
+            <div className="bg-emerald-950/60 border border-emerald-800 rounded-xl px-3 sm:px-4 py-2.5">
               <span className="text-[11px] text-emerald-200 block">اختبارات الحصاد</span>
               <span className="text-lg font-bold font-mono tabular-nums text-amber-300">
                 {thursdayHarvests.length}
               </span>
             </div>
-            <div className="bg-emerald-950/60 border border-emerald-800 rounded-xl px-4 py-2.5 col-span-2 sm:col-span-1">
+            <div className="bg-emerald-950/60 border border-emerald-800 rounded-xl px-3 sm:px-4 py-2.5 col-span-2 sm:col-span-1">
               <span className="text-[11px] text-emerald-200 block">الآنسات المختبرات</span>
               <span className="text-lg font-bold font-mono tabular-nums text-amber-300">
                 {teachers.length}
@@ -218,18 +218,18 @@ export const ThursdayView: React.FC<ThursdayViewProps> = ({
         </div>
 
         {/* Global ID Search Bar ("بحث على الرقم التعريفي لكل شخص") */}
-        <div className="mt-6 pt-5 border-t border-emerald-800/80">
+        <div className="mt-5 pt-4 sm:pt-5 border-t border-emerald-800/80">
           <label className="block text-xs font-bold text-amber-300 mb-2">
-            بحث فوري بالرقم التعريفي لكل شخص (رقم يوم الخميس، الرقم الأكاديمي للطالبة، أو الرقم التعريفي للآنسة):
+            بحث فوري بالرقم التعريفي لكل شخص (رقم يوم الخميس، رقم الطالبة، أو رقم الآنسة):
           </label>
           <div className="relative">
-            <Search className="w-4 h-4 absolute right-4 top-3.5 text-emerald-300" />
+            <Search className="w-4 h-4 absolute right-3.5 top-3.5 text-emerald-700" />
             <input
               type="text"
               value={personSearch}
               onChange={(e) => setPersonSearch(e.target.value)}
-              placeholder="ابحثي برقم يوم الخميس (THU-2026-0001) أو رقم الطالبة (SJ-...) أو رقم الآنسة (TCH-...) أو الاسم..."
-              className="w-full pr-11 pl-4 py-3 bg-white text-slate-900 placeholder-slate-400 rounded-xl text-xs font-medium focus:ring-2 focus:ring-amber-400 focus:outline-hidden shadow-inner"
+              placeholder="ابحثي برقم THU-... أو SJ-... أو TCH-... أو الاسم"
+              className="w-full pr-10 pl-3 py-3 bg-white text-slate-900 placeholder-slate-400 rounded-xl text-xs font-medium focus:ring-2 focus:ring-amber-400 focus:outline-hidden shadow-inner"
             />
           </div>
         </div>
@@ -255,7 +255,7 @@ export const ThursdayView: React.FC<ThursdayViewProps> = ({
               لم يتم العثور على طالبة أو آنسة مطابقة للرقم أو الاسم «{personSearch}».
             </p>
           ) : (
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 min-w-0">
               {matchedStudents.map((st) => {
                 const stHarvests = thursdayHarvests.filter((h) => h.studentId === st.id);
                 const earlyDays = attendanceRecords.filter(
@@ -362,7 +362,7 @@ export const ThursdayView: React.FC<ThursdayViewProps> = ({
       )}
 
       {/* 3. The 5 Harvests Summary Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5 sm:gap-3">
         {THURSDAY_HARVEST_TYPES.map((ht) => {
           const count = thursdayHarvests.filter((r) => r.harvestType === ht.id).length;
           const isSelected = activeTab === ht.id;
@@ -374,7 +374,7 @@ export const ThursdayView: React.FC<ThursdayViewProps> = ({
                 setActiveTab(ht.id);
                 setHarvestType(ht.id);
               }}
-              className={`text-right p-4 rounded-2xl border transition-all ${
+              className={`text-right p-3.5 sm:p-4 rounded-2xl border transition-all ${
                 isSelected
                   ? 'bg-emerald-900 text-white border-emerald-800 shadow-md'
                   : 'bg-white hover:border-emerald-400 text-slate-800 border-slate-200 shadow-xs'
@@ -386,7 +386,7 @@ export const ThursdayView: React.FC<ThursdayViewProps> = ({
                   {count}
                 </span>
               </div>
-              <h3 className="font-bold text-sm font-quran">{ht.label}</h3>
+              <h3 className="font-bold text-xs sm:text-sm font-quran">{ht.label}</h3>
               <p className={`text-[10px] mt-0.5 line-clamp-1 ${isSelected ? 'text-emerald-200' : 'text-slate-500'}`}>
                 {ht.description}
               </p>
@@ -396,14 +396,14 @@ export const ThursdayView: React.FC<ThursdayViewProps> = ({
       </div>
 
       {/* 4. Filter Tabs Strip */}
-      <div className="bg-white p-2 rounded-2xl border border-slate-200 shadow-xs flex flex-wrap gap-1.5 text-xs">
+      <div className="bg-white p-2 rounded-2xl border border-slate-200 shadow-xs flex overflow-x-auto sm:flex-wrap gap-1.5 text-xs">
         <button
           onClick={() => setActiveTab('all')}
-          className={`px-3.5 py-2 rounded-xl font-bold transition-colors ${
+          className={`px-3.5 py-2 rounded-xl font-bold transition-colors whitespace-nowrap shrink-0 ${
             activeTab === 'all' ? 'bg-emerald-800 text-white' : 'text-slate-600 hover:bg-slate-100'
           }`}
         >
-          جميع الحصاد الخمسة ({thursdayHarvests.length})
+          جميع الحصاد ({thursdayHarvests.length})
         </button>
 
         {THURSDAY_HARVEST_TYPES.map((ht) => (
@@ -413,7 +413,7 @@ export const ThursdayView: React.FC<ThursdayViewProps> = ({
               setActiveTab(ht.id);
               setHarvestType(ht.id);
             }}
-            className={`px-3.5 py-2 rounded-xl font-bold transition-colors ${
+            className={`px-3.5 py-2 rounded-xl font-bold transition-colors whitespace-nowrap shrink-0 ${
               activeTab === ht.id
                 ? 'bg-emerald-800 text-white'
                 : 'text-slate-600 hover:bg-slate-100'
@@ -425,14 +425,14 @@ export const ThursdayView: React.FC<ThursdayViewProps> = ({
 
         <button
           onClick={() => setActiveTab('directory')}
-          className={`px-3.5 py-2 rounded-xl font-bold transition-colors flex items-center gap-1.5 ${
+          className={`px-3.5 py-2 rounded-xl font-bold transition-colors flex items-center gap-1.5 whitespace-nowrap shrink-0 ${
             activeTab === 'directory'
               ? 'bg-amber-500 text-emerald-950'
               : 'text-amber-900 bg-amber-50 hover:bg-amber-100'
           }`}
         >
-          <Hash className="w-3.5 h-3.5" />
-          <span>أرقام الطالبات الخاصة ليوم الخميس ({activeStudents.length})</span>
+          <Hash className="w-3.5 h-3.5 shrink-0" />
+          <span>أرقام الطالبات ({activeStudents.length})</span>
         </button>
       </div>
 
@@ -454,7 +454,69 @@ export const ThursdayView: React.FC<ThursdayViewProps> = ({
               كل طالبة تمتلك رقماً خاصاً بها ليوم الخميس والاختبارات لتسهيل الفرز والتسميع والبحث
             </p>
           </div>
-          <div className="overflow-x-auto">
+          {/* Mobile Cards for Directory */}
+          <div className="md:hidden divide-y divide-slate-100">
+            {activeStudents.map((st, idx) => {
+              const thuNum =
+                st.thursdayExamNumber || `THU-${new Date().getFullYear()}-${String(idx + 1).padStart(4, '0')}`;
+              const isEditing = editingStudentId === st.id;
+
+              return (
+                <div key={st.id} className="p-4 space-y-2.5 text-xs">
+                  <div className="flex items-start justify-between gap-2">
+                    <div>
+                      <span className="font-bold text-slate-900 block text-sm font-quran">{st.fullName}</span>
+                      <span className="text-[11px] text-slate-500">
+                        {st.circleName || 'حلقات الجامع'} · <span className="font-mono text-emerald-900">{st.studentNumber}</span>
+                      </span>
+                    </div>
+                    <div className="flex items-center gap-1 shrink-0">
+                      <button
+                        onClick={() => copyCode(thuNum)}
+                        className="p-1.5 bg-slate-100 hover:bg-slate-200 rounded-lg text-slate-700"
+                        title="نسخ رقم الخميس"
+                      >
+                        {copiedId === thuNum ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
+                      </button>
+                      <button
+                        onClick={() => {
+                          setEditingStudentId(st.id);
+                          setEditingThuCode(thuNum);
+                        }}
+                        className="p-1.5 bg-amber-50 hover:bg-amber-100 rounded-lg text-amber-800"
+                        title="تعديل رقم الخميس"
+                      >
+                        <Edit2 className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  </div>
+
+                  {isEditing ? (
+                    <div className="flex items-center gap-1.5">
+                      <input
+                        type="text"
+                        value={editingThuCode}
+                        onChange={(e) => setEditingThuCode(e.target.value)}
+                        className="flex-1 min-w-0 px-2.5 py-1.5 border border-amber-400 rounded-lg font-mono text-xs uppercase"
+                      />
+                      <button
+                        onClick={() => handleSaveEditedThuCode(st.id)}
+                        className="px-3 py-1.5 bg-emerald-800 text-white rounded-lg text-xs font-bold shrink-0"
+                      >
+                        حفظ
+                      </button>
+                    </div>
+                  ) : (
+                    <div className="inline-block bg-amber-50 px-2.5 py-1 rounded border border-amber-200 font-mono font-bold text-amber-900">
+                      {thuNum}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+
+          <div className="hidden md:block overflow-x-auto">
             <table className="w-full text-right text-xs">
               <thead className="bg-slate-50 text-slate-700 font-semibold border-b border-slate-200">
                 <tr>
@@ -530,11 +592,11 @@ export const ThursdayView: React.FC<ThursdayViewProps> = ({
         </div>
       ) : (
         /* HARVEST RECORDING FORM & RESULTS TABLE */
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 min-w-0">
           {/* Form Column */}
           <form
             onSubmit={handleSubmitHarvest}
-            className="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs space-y-4 text-xs h-fit"
+            className="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-xs space-y-4 text-xs h-fit min-w-0"
           >
             <div className="border-b border-slate-100 pb-3">
               <h3 className="font-bold text-sm text-slate-900 font-quran flex items-center gap-2">
@@ -577,7 +639,7 @@ export const ThursdayView: React.FC<ThursdayViewProps> = ({
               </select>
             </div>
 
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <label className="block text-slate-700 font-bold mb-1">التاريخ</label>
                 <input
@@ -620,7 +682,7 @@ export const ThursdayView: React.FC<ThursdayViewProps> = ({
               />
             </div>
 
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <label className="block text-slate-700 font-bold mb-1">الدرجة (من 100)</label>
                 <input
@@ -672,7 +734,7 @@ export const ThursdayView: React.FC<ThursdayViewProps> = ({
           </form>
 
           {/* Records Table Column */}
-          <div className="lg:col-span-2 bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+          <div className="lg:col-span-2 min-w-0 bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
             <div className="p-4 border-b border-slate-100 flex items-center justify-between">
               <h3 className="font-bold text-sm text-slate-900 font-quran">
                 سجلات {activeTab === 'all' ? 'الحصاد الخمسة ليوم الخميس' : selectedHarvestMeta.label} ({filteredHarvests.length})
@@ -684,54 +746,84 @@ export const ThursdayView: React.FC<ThursdayViewProps> = ({
                 لا توجد اختبارات مسجلة في هذا الحصاد بعد. يمكنك رصد أول نتيجة من النموذج الجانبي.
               </div>
             ) : (
-              <div className="overflow-x-auto">
-                <table className="w-full text-right text-xs">
-                  <thead className="bg-slate-50 text-slate-700 font-semibold border-b border-slate-200">
-                    <tr>
-                      <th className="p-3.5">رقم الخميس</th>
-                      <th className="p-3.5">الطالبة</th>
-                      <th className="p-3.5">الحصاد</th>
-                      <th className="p-3.5">المقدار المختبر به</th>
-                      <th className="p-3.5">الدرجة</th>
-                      <th className="p-3.5">الآنسة المختبرة</th>
-                      <th className="p-3.5">التاريخ</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-slate-100">
-                    {filteredHarvests.map((rec) => (
-                      <tr key={rec.id} className="hover:bg-slate-50">
-                        <td className="p-3.5 font-mono font-bold text-amber-800 whitespace-nowrap">
-                          {rec.thursdayExamNumber}
-                        </td>
-                        <td className="p-3.5 whitespace-nowrap">
-                          <span className="font-bold text-slate-800 block">{rec.studentName}</span>
-                          <span className="text-[10px] font-mono text-slate-400">{rec.studentNumber}</span>
-                        </td>
-                        <td className="p-3.5 font-bold text-emerald-900 whitespace-nowrap">
-                          {rec.harvestLabel}
-                        </td>
-                        <td className="p-3.5 text-slate-700 max-w-xs">
-                          <span className="block">{rec.testedContent}</span>
-                          {rec.notes && <span className="text-[10px] text-slate-400 block">{rec.notes}</span>}
-                        </td>
-                        <td className="p-3.5 whitespace-nowrap font-mono font-bold tabular-nums">
-                          <span className="text-emerald-800">{rec.score}/100</span>
-                          <span className="text-[10px] font-sans text-slate-500 block">
-                            {gradeLabels[rec.grade] || rec.grade}
+              <>
+                {/* Mobile Harvest Cards */}
+                <div className="md:hidden divide-y divide-slate-100">
+                  {filteredHarvests.map((rec) => (
+                    <div key={rec.id} className="p-4 space-y-2 text-xs">
+                      <div className="flex items-start justify-between gap-2">
+                        <div>
+                          <span className="font-bold text-slate-900 block font-quran text-sm">{rec.studentName}</span>
+                          <span className="font-mono text-[11px] text-amber-800 font-bold">
+                            {rec.thursdayExamNumber} · {rec.studentNumber}
                           </span>
-                        </td>
-                        <td className="p-3.5 text-slate-600 whitespace-nowrap">
-                          <span className="block">{rec.examinerName}</span>
-                          {rec.examinerNumber && (
-                            <span className="text-[10px] font-mono text-slate-400">{rec.examinerNumber}</span>
-                          )}
-                        </td>
-                        <td className="p-3.5 font-mono text-slate-500 whitespace-nowrap">{rec.date}</td>
+                        </div>
+                        <div className="text-left font-mono font-bold tabular-nums shrink-0">
+                          <span className="text-emerald-800 text-sm block">{rec.score}/100</span>
+                          <span className="text-[10px] font-sans text-slate-500">{gradeLabels[rec.grade] || rec.grade}</span>
+                        </div>
+                      </div>
+                      <div className="text-emerald-900 font-bold">{rec.harvestLabel}</div>
+                      <div className="text-slate-700">{rec.testedContent}</div>
+                      {rec.notes && <div className="text-[11px] text-slate-500">{rec.notes}</div>}
+                      <div className="flex items-center justify-between text-[11px] text-slate-500 pt-1 border-t border-slate-100">
+                        <span>المختبرة: {rec.examinerName}</span>
+                        <span className="font-mono">{rec.date}</span>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+
+                {/* Desktop Table */}
+                <div className="hidden md:block overflow-x-auto">
+                  <table className="w-full text-right text-xs">
+                    <thead className="bg-slate-50 text-slate-700 font-semibold border-b border-slate-200">
+                      <tr>
+                        <th className="p-3.5">رقم الخميس</th>
+                        <th className="p-3.5">الطالبة</th>
+                        <th className="p-3.5">الحصاد</th>
+                        <th className="p-3.5">المقدار المختبر به</th>
+                        <th className="p-3.5">الدرجة</th>
+                        <th className="p-3.5">الآنسة المختبرة</th>
+                        <th className="p-3.5">التاريخ</th>
                       </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
+                    </thead>
+                    <tbody className="divide-y divide-slate-100">
+                      {filteredHarvests.map((rec) => (
+                        <tr key={rec.id} className="hover:bg-slate-50">
+                          <td className="p-3.5 font-mono font-bold text-amber-800 whitespace-nowrap">
+                            {rec.thursdayExamNumber}
+                          </td>
+                          <td className="p-3.5 whitespace-nowrap">
+                            <span className="font-bold text-slate-800 block">{rec.studentName}</span>
+                            <span className="text-[10px] font-mono text-slate-400">{rec.studentNumber}</span>
+                          </td>
+                          <td className="p-3.5 font-bold text-emerald-900 whitespace-nowrap">
+                            {rec.harvestLabel}
+                          </td>
+                          <td className="p-3.5 text-slate-700 max-w-xs">
+                            <span className="block">{rec.testedContent}</span>
+                            {rec.notes && <span className="text-[10px] text-slate-400 block">{rec.notes}</span>}
+                          </td>
+                          <td className="p-3.5 whitespace-nowrap font-mono font-bold tabular-nums">
+                            <span className="text-emerald-800">{rec.score}/100</span>
+                            <span className="text-[10px] font-sans text-slate-500 block">
+                              {gradeLabels[rec.grade] || rec.grade}
+                            </span>
+                          </td>
+                          <td className="p-3.5 text-slate-600 whitespace-nowrap">
+                            <span className="block">{rec.examinerName}</span>
+                            {rec.examinerNumber && (
+                              <span className="text-[10px] font-mono text-slate-400">{rec.examinerNumber}</span>
+                            )}
+                          </td>
+                          <td className="p-3.5 font-mono text-slate-500 whitespace-nowrap">{rec.date}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </>
             )}
           </div>
         </div>

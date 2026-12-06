@@ -234,44 +234,44 @@ export const AttendanceView: React.FC<AttendanceViewProps> = ({
           </p>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <button
             onClick={handleMarkAllPresent}
-            className="px-3 py-1.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-bold rounded-lg border border-emerald-200 transition-colors flex items-center gap-1"
+            className="px-3 py-1.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-bold rounded-lg border border-emerald-200 transition-colors flex items-center gap-1 whitespace-nowrap"
           >
-            <Check className="w-3.5 h-3.5 text-emerald-600" />
+            <Check className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
             <span>تحضير الكل باكراً لآخر الدوام</span>
           </button>
 
           <button
             onClick={handleSaveAttendance}
             disabled={submitting}
-            className="px-4 py-1.5 bg-emerald-800 hover:bg-emerald-700 text-white text-xs font-bold rounded-lg shadow-sm transition-colors flex items-center gap-1.5"
+            className="px-4 py-1.5 bg-emerald-800 hover:bg-emerald-700 text-white text-xs font-bold rounded-lg shadow-sm transition-colors flex items-center gap-1.5 whitespace-nowrap"
           >
-            <Save className="w-4 h-4 text-amber-300" />
+            <Save className="w-4 h-4 text-amber-300 shrink-0" />
             <span>{submitting ? 'جارٍ الحفظ...' : 'حفظ دوام اليوم'}</span>
           </button>
         </div>
       </div>
 
       {/* Mode Switcher */}
-      <div className="flex items-center gap-2 bg-white p-1.5 rounded-xl border border-slate-200 text-xs w-fit">
+      <div className="grid grid-cols-2 sm:inline-flex items-center gap-2 bg-white p-1.5 rounded-xl border border-slate-200 text-xs w-full sm:w-fit">
         <button
           onClick={() => setMode('students')}
-          className={`px-4 py-2 rounded-lg font-bold flex items-center gap-1.5 ${
+          className={`px-3 sm:px-4 py-2 rounded-lg font-bold flex items-center justify-center gap-1.5 whitespace-nowrap ${
             mode === 'students' ? 'bg-emerald-800 text-white' : 'text-slate-600 hover:bg-slate-100'
           }`}
         >
-          <Users className="w-4 h-4" />
+          <Users className="w-4 h-4 shrink-0" />
           <span>دوام الطالبات ({circleStudents.length})</span>
         </button>
         <button
           onClick={() => setMode('teachers')}
-          className={`px-4 py-2 rounded-lg font-bold flex items-center gap-1.5 ${
+          className={`px-3 sm:px-4 py-2 rounded-lg font-bold flex items-center justify-center gap-1.5 whitespace-nowrap ${
             mode === 'teachers' ? 'bg-emerald-800 text-white' : 'text-slate-600 hover:bg-slate-100'
           }`}
         >
-          <UserCheck className="w-4 h-4" />
+          <UserCheck className="w-4 h-4 shrink-0" />
           <span>دوام الآنسات ({teachers.length})</span>
         </button>
       </div>

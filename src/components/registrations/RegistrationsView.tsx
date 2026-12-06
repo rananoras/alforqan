@@ -106,46 +106,46 @@ export const RegistrationsView: React.FC<RegistrationsViewProps> = ({
       </div>
 
       {/* Status Filter Tabs */}
-      <div className="flex items-center gap-2 bg-white p-2 rounded-xl border border-slate-200 text-xs">
+      <div className="flex overflow-x-auto sm:flex-wrap items-center gap-2 bg-white p-2 rounded-xl border border-slate-200 text-xs">
         <button
           onClick={() => setFilterStatus('pending')}
-          className={`px-3 py-1.5 rounded-lg font-bold transition-colors flex items-center gap-1.5 ${
+          className={`px-3 py-1.5 rounded-lg font-bold transition-colors flex items-center gap-1.5 whitespace-nowrap shrink-0 ${
             filterStatus === 'pending'
               ? 'bg-amber-100 text-amber-900 border border-amber-200'
               : 'text-slate-600 hover:bg-slate-100'
           }`}
         >
-          <Clock className="w-3.5 h-3.5 text-amber-600" />
-          <span>طلبات قيد المراجعة والقبول ({registrations.filter((r) => r.status === 'pending').length})</span>
+          <Clock className="w-3.5 h-3.5 text-amber-600 shrink-0" />
+          <span>قيد المراجعة ({registrations.filter((r) => r.status === 'pending').length})</span>
         </button>
 
         <button
           onClick={() => setFilterStatus('approved')}
-          className={`px-3 py-1.5 rounded-lg font-bold transition-colors flex items-center gap-1.5 ${
+          className={`px-3 py-1.5 rounded-lg font-bold transition-colors flex items-center gap-1.5 whitespace-nowrap shrink-0 ${
             filterStatus === 'approved'
               ? 'bg-emerald-100 text-emerald-900 border border-emerald-200'
               : 'text-slate-600 hover:bg-slate-100'
           }`}
         >
-          <CheckCircle className="w-3.5 h-3.5 text-emerald-600" />
-          <span>الطلاب المقبولون والأكواد المولدّة ({registrations.filter((r) => r.status === 'approved').length})</span>
+          <CheckCircle className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+          <span>المقبولون ({registrations.filter((r) => r.status === 'approved').length})</span>
         </button>
 
         <button
           onClick={() => setFilterStatus('rejected')}
-          className={`px-3 py-1.5 rounded-lg font-bold transition-colors flex items-center gap-1.5 ${
+          className={`px-3 py-1.5 rounded-lg font-bold transition-colors flex items-center gap-1.5 whitespace-nowrap shrink-0 ${
             filterStatus === 'rejected'
               ? 'bg-rose-100 text-rose-900 border border-rose-200'
               : 'text-slate-600 hover:bg-slate-100'
           }`}
         >
-          <XCircle className="w-3.5 h-3.5 text-rose-600" />
+          <XCircle className="w-3.5 h-3.5 text-rose-600 shrink-0" />
           <span>المرفوضة ({registrations.filter((r) => r.status === 'rejected').length})</span>
         </button>
 
         <button
           onClick={() => setFilterStatus('all')}
-          className={`px-3 py-1.5 rounded-lg font-medium transition-colors ${
+          className={`px-3 py-1.5 rounded-lg font-medium transition-colors whitespace-nowrap shrink-0 ${
             filterStatus === 'all'
               ? 'bg-slate-800 text-white'
               : 'text-slate-600 hover:bg-slate-100'
@@ -272,7 +272,7 @@ export const RegistrationsView: React.FC<RegistrationsViewProps> = ({
 
             <div className="p-5 space-y-4 text-xs">
               {/* Applicant Summary */}
-              <div className="bg-slate-50 p-4 rounded-xl border border-slate-200 grid grid-cols-2 gap-3">
+              <div className="bg-slate-50 p-4 rounded-xl border border-slate-200 grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <span className="text-slate-500 block">اسم الطالب الكامل:</span>
                   <strong className="text-slate-900 text-sm">{selectedReg.studentFullName}</strong>

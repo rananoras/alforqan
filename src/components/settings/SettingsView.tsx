@@ -93,10 +93,10 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
         <div>
           <h2 className="text-base sm:text-lg font-bold text-slate-800 font-quran flex items-center gap-2">
             <Settings className="w-5 h-5 text-emerald-800" />
-            <span>إعدادات النظام والعملة وسجل التدقيق الأمني</span>
+            <span>إعدادات النظام وسجل التدقيق الأمني</span>
           </h2>
           <p className="text-xs text-slate-500">
-            تخصيص بيانات الجامع، العملة المعتمدة، قيم المكافآت، ومراقبة العمليات المالية والإدارية
+            تخصيص بيانات الجامع، الرقم التعريفي للتسجيل، قيم المكافآت، ومراقبة العمليات الإدارية
           </p>
         </div>
 
@@ -109,42 +109,40 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
       </div>
 
       {/* Tabs */}
-      <div className="flex items-center gap-2 border-b border-slate-200 bg-white px-4 rounded-xl shadow-xs text-xs">
+      <div className="flex overflow-x-auto items-center gap-2 border-b border-slate-200 bg-white px-3 sm:px-4 rounded-xl shadow-xs text-xs">
         <button
           onClick={() => setActiveTab('general')}
-          className={`py-3 px-3 border-b-2 font-bold transition-colors flex items-center gap-1.5 ${
+          className={`py-3 px-3 border-b-2 font-bold transition-colors flex items-center gap-1.5 whitespace-nowrap shrink-0 ${
             activeTab === 'general'
               ? 'border-emerald-700 text-emerald-900'
               : 'border-transparent text-slate-600 hover:text-slate-900'
           }`}
         >
-          <Settings className="w-4 h-4" />
+          <Settings className="w-4 h-4 shrink-0" />
           <span>بيانات الجامع والمركز</span>
         </button>
 
-
-
         <button
           onClick={() => setActiveTab('point_rules')}
-          className={`py-3 px-3 border-b-2 font-bold transition-colors flex items-center gap-1.5 ${
+          className={`py-3 px-3 border-b-2 font-bold transition-colors flex items-center gap-1.5 whitespace-nowrap shrink-0 ${
             activeTab === 'point_rules'
               ? 'border-emerald-700 text-emerald-900'
               : 'border-transparent text-slate-600 hover:text-slate-900'
           }`}
         >
-          <Award className="w-4 h-4 text-amber-600" />
+          <Award className="w-4 h-4 text-amber-600 shrink-0" />
           <span>قواعد وقيم النقاط</span>
         </button>
 
         <button
           onClick={() => setActiveTab('audit_logs')}
-          className={`py-3 px-3 border-b-2 font-bold transition-colors flex items-center gap-1.5 ${
+          className={`py-3 px-3 border-b-2 font-bold transition-colors flex items-center gap-1.5 whitespace-nowrap shrink-0 ${
             activeTab === 'audit_logs'
               ? 'border-emerald-700 text-emerald-900'
               : 'border-transparent text-slate-600 hover:text-slate-900'
           }`}
         >
-          <History className="w-4 h-4 text-rose-600" />
+          <History className="w-4 h-4 text-rose-600 shrink-0" />
           <span>سجل التدقيق (Audit Logs)</span>
         </button>
       </div>

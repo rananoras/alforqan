@@ -405,21 +405,21 @@ export const TeacherPortalView: React.FC<TeacherPortalViewProps> = ({
             </p>
           </div>
 
-          <form onSubmit={handleQuickIdJump} className="flex items-center gap-2">
-            <div className="relative">
+          <form onSubmit={handleQuickIdJump} className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full md:w-auto">
+            <div className="relative flex-1 min-w-0">
               <Search className="w-3.5 h-3.5 absolute right-3 top-2.5 text-slate-400" />
               <input
                 type="text"
                 value={idSearchQuery}
                 onChange={(e) => setIdSearchQuery(e.target.value)}
                 placeholder="بحث برقم الآنسة أو الطالبة..."
-                className="pr-8 pl-3 py-2 border border-slate-300 rounded-xl text-xs focus:ring-2 focus:ring-emerald-500 w-56"
+                className="pr-8 pl-3 py-2 border border-slate-300 rounded-xl text-xs focus:ring-2 focus:ring-emerald-500 w-full sm:w-56"
               />
             </div>
             <button
               type="button"
               onClick={onNavigateToThursday}
-              className="px-3 py-2 bg-amber-500 hover:bg-amber-400 text-emerald-950 font-bold text-xs rounded-xl transition-colors flex items-center gap-1.5 shrink-0"
+              className="px-3 py-2 bg-amber-500 hover:bg-amber-400 text-emerald-950 font-bold text-xs rounded-xl transition-colors flex items-center justify-center gap-1.5 shrink-0"
             >
               <CalendarDays className="w-3.5 h-3.5" />
               <span>واجهة الخميس</span>
@@ -477,7 +477,7 @@ export const TeacherPortalView: React.FC<TeacherPortalViewProps> = ({
       </div>
 
       {/* 2. Selected Teacher Dedicated Page Header */}
-      <div className="bg-gradient-to-r from-emerald-950 via-emerald-900 to-teal-900 rounded-3xl p-6 text-white shadow-lg border border-emerald-700/60 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+      <div className="bg-gradient-to-r from-emerald-950 via-emerald-900 to-teal-900 rounded-2xl sm:rounded-3xl p-4 sm:p-6 text-white shadow-lg border border-emerald-700/60 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div className="space-y-1.5">
           <div className="flex flex-wrap items-center gap-2 text-xs text-amber-300 font-mono">
             <span className="bg-emerald-950/80 px-2.5 py-1 rounded-lg border border-amber-400/40 font-bold">
@@ -530,59 +530,59 @@ export const TeacherPortalView: React.FC<TeacherPortalViewProps> = ({
       )}
 
       {/* 3. Workspace Tabs Navigation */}
-      <div className="bg-white p-2 rounded-2xl border border-slate-200 shadow-xs flex flex-wrap gap-1.5 text-xs">
+      <div className="bg-white p-2 rounded-2xl border border-slate-200 shadow-xs flex overflow-x-auto sm:flex-wrap gap-1.5 text-xs">
         <button
           onClick={() => setActiveTab('teacher_attendance')}
-          className={`px-4 py-2.5 rounded-xl font-bold transition-colors flex items-center gap-1.5 ${
+          className={`px-3.5 sm:px-4 py-2.5 rounded-xl font-bold transition-colors flex items-center gap-1.5 whitespace-nowrap shrink-0 ${
             activeTab === 'teacher_attendance'
               ? 'bg-emerald-800 text-white'
               : 'text-slate-600 hover:bg-slate-100'
           }`}
         >
-          <Clock className="w-4 h-4" />
+          <Clock className="w-4 h-4 shrink-0" />
           <span>دوام الآنسة (باكراً - لآخر الدوام)</span>
         </button>
 
         <button
           onClick={() => setActiveTab('student_attendance')}
-          className={`px-4 py-2.5 rounded-xl font-bold transition-colors flex items-center gap-1.5 ${
+          className={`px-3.5 sm:px-4 py-2.5 rounded-xl font-bold transition-colors flex items-center gap-1.5 whitespace-nowrap shrink-0 ${
             activeTab === 'student_attendance'
               ? 'bg-emerald-800 text-white'
               : 'text-slate-600 hover:bg-slate-100'
           }`}
         >
-          <CalendarCheck className="w-4 h-4" />
+          <CalendarCheck className="w-4 h-4 shrink-0" />
           <span>دوام الطالبات (باكراً - لآخر الدوام)</span>
         </button>
 
         <button
           onClick={() => setActiveTab('recitations')}
-          className={`px-4 py-2.5 rounded-xl font-bold transition-colors flex items-center gap-1.5 ${
+          className={`px-3.5 sm:px-4 py-2.5 rounded-xl font-bold transition-colors flex items-center gap-1.5 whitespace-nowrap shrink-0 ${
             activeTab === 'recitations'
               ? 'bg-emerald-800 text-white'
               : 'text-slate-600 hover:bg-slate-100'
           }`}
         >
-          <BookOpen className="w-4 h-4" />
+          <BookOpen className="w-4 h-4 shrink-0" />
           <span>تسميع القرآن والحديث</span>
         </button>
 
         <button
           onClick={() => setActiveTab('post_lesson')}
-          className={`px-4 py-2.5 rounded-xl font-bold transition-colors flex items-center gap-1.5 ${
+          className={`px-3.5 sm:px-4 py-2.5 rounded-xl font-bold transition-colors flex items-center gap-1.5 whitespace-nowrap shrink-0 ${
             activeTab === 'post_lesson'
               ? 'bg-emerald-800 text-white'
               : 'text-slate-600 hover:bg-slate-100'
           }`}
         >
-          <BookMarked className="w-4 h-4" />
+          <BookMarked className="w-4 h-4 shrink-0" />
           <span>متابعة الدرس (درس بعد الحلقة)</span>
         </button>
       </div>
 
       {/* TAB 1: TEACHER EARLY ATTENDANCE & END OF SHIFT */}
       {activeTab === 'teacher_attendance' && (
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 min-w-0">
           <form
             onSubmit={handleSaveMyAttendance}
             className="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs space-y-4 text-xs"
@@ -748,7 +748,7 @@ export const TeacherPortalView: React.FC<TeacherPortalViewProps> = ({
               </label>
             </div>
 
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <button
                 type="button"
                 onClick={handleMarkAllStudentsEarly}
@@ -773,54 +773,49 @@ export const TeacherPortalView: React.FC<TeacherPortalViewProps> = ({
               لا توجد طالبات مسجلات في هذه الحلقة حالياً.
             </div>
           ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full text-right text-xs">
-                <thead className="bg-slate-50 text-slate-700 font-semibold border-b border-slate-200">
-                  <tr>
-                    <th className="p-3">الأرقام التعريفية</th>
-                    <th className="p-3">اسم الطالبة</th>
-                    <th className="p-3">الحالة</th>
-                    <th className="p-3">حضور باكراً</th>
-                    <th className="p-3 text-center">لآخر الدوام</th>
-                    <th className="p-3">وقت الانصراف</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-100">
-                  {searchedStudents.map((st) => {
-                    const entry = studentAttMap[st.id] || {
-                      status: 'early_present' as AttendanceStatus,
-                      earlyCheckInTime: '07:40',
-                      stayedUntilEnd: true,
-                      checkOutTime: '11:30',
-                    };
-                    return (
-                      <tr key={st.id} className="hover:bg-slate-50">
-                        <td className="p-3 font-mono whitespace-nowrap">
-                          <span className="font-bold text-emerald-900 block">{st.studentNumber}</span>
-                          {st.thursdayExamNumber && (
-                            <span className="text-[10px] text-amber-700">خميس: {st.thursdayExamNumber}</span>
-                          )}
-                        </td>
-                        <td className="p-3 font-bold text-slate-800 whitespace-nowrap">{st.fullName}</td>
-                        <td className="p-3 whitespace-nowrap">
-                          <select
-                            value={entry.status}
-                            onChange={(e) =>
-                              updateStudentAttField(st.id, {
-                                status: e.target.value as AttendanceStatus,
-                                stayedUntilEnd: e.target.value !== 'absent',
-                              })
-                            }
-                            className="px-2.5 py-1.5 border border-slate-300 rounded-lg font-bold bg-white"
-                          >
-                            <option value="early_present">حضور باكراً</option>
-                            <option value="present">حاضر</option>
-                            <option value="late">متأخر</option>
-                            <option value="excused">معذور</option>
-                            <option value="absent">غائب</option>
-                          </select>
-                        </td>
-                        <td className="p-3 whitespace-nowrap">
+            <>
+              {/* Mobile Cards View */}
+              <div className="md:hidden divide-y divide-slate-100">
+                {searchedStudents.map((st) => {
+                  const entry = studentAttMap[st.id] || {
+                    status: 'early_present' as AttendanceStatus,
+                    earlyCheckInTime: '07:40',
+                    stayedUntilEnd: true,
+                    checkOutTime: '11:30',
+                  };
+                  return (
+                    <div key={st.id} className="p-4 space-y-3 text-xs">
+                      <div className="flex items-center justify-between gap-2">
+                        <div>
+                          <span className="font-bold text-slate-900 block text-sm font-quran">
+                            {st.fullName}
+                          </span>
+                          <span className="font-mono text-[11px] text-emerald-800">
+                            {st.studentNumber}
+                            {st.thursdayExamNumber ? ` · خميس: ${st.thursdayExamNumber}` : ''}
+                          </span>
+                        </div>
+                        <select
+                          value={entry.status}
+                          onChange={(e) =>
+                            updateStudentAttField(st.id, {
+                              status: e.target.value as AttendanceStatus,
+                              stayedUntilEnd: e.target.value !== 'absent',
+                            })
+                          }
+                          className="px-2.5 py-1.5 border border-slate-300 rounded-lg font-bold bg-white shrink-0"
+                        >
+                          <option value="early_present">حضور باكراً</option>
+                          <option value="present">حاضر</option>
+                          <option value="late">متأخر</option>
+                          <option value="excused">معذور</option>
+                          <option value="absent">غائب</option>
+                        </select>
+                      </div>
+
+                      <div className="grid grid-cols-2 gap-2.5">
+                        <div>
+                          <span className="text-[11px] text-slate-500 block mb-1">حضور باكراً</span>
                           <input
                             type="time"
                             value={entry.earlyCheckInTime}
@@ -828,24 +823,11 @@ export const TeacherPortalView: React.FC<TeacherPortalViewProps> = ({
                               updateStudentAttField(st.id, { earlyCheckInTime: e.target.value })
                             }
                             disabled={entry.status === 'absent'}
-                            className="px-2 py-1 border border-slate-300 rounded-lg font-mono disabled:bg-slate-100"
+                            className="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg font-mono disabled:bg-slate-100"
                           />
-                        </td>
-                        <td className="p-3 text-center whitespace-nowrap">
-                          <label className="inline-flex items-center gap-1.5 cursor-pointer">
-                            <input
-                              type="checkbox"
-                              checked={entry.stayedUntilEnd}
-                              disabled={entry.status === 'absent'}
-                              onChange={(e) =>
-                                updateStudentAttField(st.id, { stayedUntilEnd: e.target.checked })
-                              }
-                              className="w-4 h-4 accent-emerald-700"
-                            />
-                            <span className="font-semibold text-emerald-900">نعم</span>
-                          </label>
-                        </td>
-                        <td className="p-3 whitespace-nowrap">
+                        </div>
+                        <div>
+                          <span className="text-[11px] text-slate-500 block mb-1">وقت الانصراف</span>
                           <input
                             type="time"
                             value={entry.checkOutTime}
@@ -853,15 +835,119 @@ export const TeacherPortalView: React.FC<TeacherPortalViewProps> = ({
                               updateStudentAttField(st.id, { checkOutTime: e.target.value })
                             }
                             disabled={!entry.stayedUntilEnd || entry.status === 'absent'}
-                            className="px-2 py-1 border border-slate-300 rounded-lg font-mono disabled:bg-slate-100"
+                            className="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg font-mono disabled:bg-slate-100"
                           />
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
+                        </div>
+                      </div>
+
+                      <label className="flex items-center gap-2 p-2.5 bg-slate-50 rounded-xl border border-slate-200 cursor-pointer">
+                        <input
+                          type="checkbox"
+                          checked={entry.stayedUntilEnd}
+                          disabled={entry.status === 'absent'}
+                          onChange={(e) =>
+                            updateStudentAttField(st.id, { stayedUntilEnd: e.target.checked })
+                          }
+                          className="w-4 h-4 accent-emerald-700"
+                        />
+                        <span className="font-semibold text-emerald-900">حضور لآخر الدوام</span>
+                      </label>
+                    </div>
+                  );
+                })}
+              </div>
+
+              {/* Desktop Table View */}
+              <div className="hidden md:block overflow-x-auto">
+                <table className="w-full text-right text-xs">
+                  <thead className="bg-slate-50 text-slate-700 font-semibold border-b border-slate-200">
+                    <tr>
+                      <th className="p-3">الأرقام التعريفية</th>
+                      <th className="p-3">اسم الطالبة</th>
+                      <th className="p-3">الحالة</th>
+                      <th className="p-3">حضور باكراً</th>
+                      <th className="p-3 text-center">لآخر الدوام</th>
+                      <th className="p-3">وقت الانصراف</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100">
+                    {searchedStudents.map((st) => {
+                      const entry = studentAttMap[st.id] || {
+                        status: 'early_present' as AttendanceStatus,
+                        earlyCheckInTime: '07:40',
+                        stayedUntilEnd: true,
+                        checkOutTime: '11:30',
+                      };
+                      return (
+                        <tr key={st.id} className="hover:bg-slate-50">
+                          <td className="p-3 font-mono whitespace-nowrap">
+                            <span className="font-bold text-emerald-900 block">{st.studentNumber}</span>
+                            {st.thursdayExamNumber && (
+                              <span className="text-[10px] text-amber-700">خميس: {st.thursdayExamNumber}</span>
+                            )}
+                          </td>
+                          <td className="p-3 font-bold text-slate-800 whitespace-nowrap">{st.fullName}</td>
+                          <td className="p-3 whitespace-nowrap">
+                            <select
+                              value={entry.status}
+                              onChange={(e) =>
+                                updateStudentAttField(st.id, {
+                                  status: e.target.value as AttendanceStatus,
+                                  stayedUntilEnd: e.target.value !== 'absent',
+                                })
+                              }
+                              className="px-2.5 py-1.5 border border-slate-300 rounded-lg font-bold bg-white"
+                            >
+                              <option value="early_present">حضور باكراً</option>
+                              <option value="present">حاضر</option>
+                              <option value="late">متأخر</option>
+                              <option value="excused">معذور</option>
+                              <option value="absent">غائب</option>
+                            </select>
+                          </td>
+                          <td className="p-3 whitespace-nowrap">
+                            <input
+                              type="time"
+                              value={entry.earlyCheckInTime}
+                              onChange={(e) =>
+                                updateStudentAttField(st.id, { earlyCheckInTime: e.target.value })
+                              }
+                              disabled={entry.status === 'absent'}
+                              className="px-2 py-1 border border-slate-300 rounded-lg font-mono disabled:bg-slate-100"
+                            />
+                          </td>
+                          <td className="p-3 text-center whitespace-nowrap">
+                            <label className="inline-flex items-center gap-1.5 cursor-pointer">
+                              <input
+                                type="checkbox"
+                                checked={entry.stayedUntilEnd}
+                                disabled={entry.status === 'absent'}
+                                onChange={(e) =>
+                                  updateStudentAttField(st.id, { stayedUntilEnd: e.target.checked })
+                                }
+                                className="w-4 h-4 accent-emerald-700"
+                              />
+                              <span className="font-semibold text-emerald-900">نعم</span>
+                            </label>
+                          </td>
+                          <td className="p-3 whitespace-nowrap">
+                            <input
+                              type="time"
+                              value={entry.checkOutTime}
+                              onChange={(e) =>
+                                updateStudentAttField(st.id, { checkOutTime: e.target.value })
+                              }
+                              disabled={!entry.stayedUntilEnd || entry.status === 'absent'}
+                              className="px-2 py-1 border border-slate-300 rounded-lg font-mono disabled:bg-slate-100"
+                            />
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            </>
           )}
         </div>
       )}
@@ -898,76 +984,132 @@ export const TeacherPortalView: React.FC<TeacherPortalViewProps> = ({
                 لا توجد طالبات مطابقات.
               </div>
             ) : (
-              <div className="overflow-x-auto">
-                <table className="w-full text-right text-xs">
-                  <thead className="bg-slate-50 text-slate-700 font-semibold border-b border-slate-200">
-                    <tr>
-                      <th className="p-3.5">الرقم التعريفي</th>
-                      <th className="p-3.5">رقم الخميس</th>
-                      <th className="p-3.5">اسم الطالبة</th>
-                      <th className="p-3.5">الأجزاء / النقاط</th>
-                      <th className="p-3.5 text-center">التسميع والإجراء</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-slate-100">
-                    {searchedStudents.map((st) => (
-                      <tr key={st.id} className="hover:bg-slate-50 transition-colors">
-                        <td className="p-3.5 font-mono font-bold text-emerald-900 whitespace-nowrap">
-                          {st.studentNumber}
-                        </td>
-                        <td className="p-3.5 font-mono font-bold text-amber-700 whitespace-nowrap">
-                          {st.thursdayExamNumber || '—'}
-                        </td>
-                        <td className="p-3.5">
-                          <span className="font-bold text-slate-800 block">{st.fullName}</span>
-                          {st.phone && (
-                            <span className="text-[10px] font-mono text-slate-500">{st.phone}</span>
-                          )}
-                        </td>
-                        <td className="p-3.5 whitespace-nowrap tabular-nums">
-                          <span className="font-bold text-emerald-800">{st.completedJuz} جزء</span>
-                          <span className="text-slate-300 mx-1">·</span>
+              <>
+                {/* Mobile Cards View */}
+                <div className="md:hidden divide-y divide-slate-100">
+                  {searchedStudents.map((st) => (
+                    <div key={st.id} className="p-4 space-y-3 text-xs">
+                      <div className="flex items-start justify-between gap-2">
+                        <div>
+                          <span className="font-bold text-slate-900 block text-sm font-quran">
+                            {st.fullName}
+                          </span>
+                          <span className="font-mono text-[11px] text-emerald-800 block">
+                            {st.studentNumber}
+                            {st.thursdayExamNumber ? ` · خميس: ${st.thursdayExamNumber}` : ''}
+                          </span>
+                        </div>
+                        <div className="text-left tabular-nums text-[11px] shrink-0">
+                          <span className="font-bold text-emerald-800 block">{st.completedJuz} جزء</span>
                           <span className="font-bold text-amber-700">{st.totalPoints} نقطة</span>
-                        </td>
-                        <td className="p-3.5 text-center">
-                          <div className="flex items-center justify-center gap-1.5">
-                            <button
-                              onClick={() => onOpenAddMemorization(st, 'quran', currentTeacher)}
-                              className="px-2.5 py-1 bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border border-emerald-200 rounded-lg font-bold text-xs flex items-center gap-1"
-                            >
-                              <BookOpen className="w-3.5 h-3.5" />
-                              <span>قرآن</span>
-                            </button>
+                        </div>
+                      </div>
 
-                            <button
-                              onClick={() => onOpenAddMemorization(st, 'hadith', currentTeacher)}
-                              className="px-2.5 py-1 bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 rounded-lg font-bold text-xs flex items-center gap-1"
-                            >
-                              <ScrollText className="w-3.5 h-3.5" />
-                              <span>حديث</span>
-                            </button>
+                      <div className="grid grid-cols-4 gap-1.5">
+                        <button
+                          onClick={() => onOpenAddMemorization(st, 'quran', currentTeacher)}
+                          className="py-2 bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border border-emerald-200 rounded-lg font-bold flex items-center justify-center gap-1"
+                        >
+                          <BookOpen className="w-3.5 h-3.5" />
+                          <span>قرآن</span>
+                        </button>
+                        <button
+                          onClick={() => onOpenAddMemorization(st, 'hadith', currentTeacher)}
+                          className="py-2 bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 rounded-lg font-bold flex items-center justify-center gap-1"
+                        >
+                          <ScrollText className="w-3.5 h-3.5" />
+                          <span>حديث</span>
+                        </button>
+                        <button
+                          onClick={() => onOpenAwardPoints(st)}
+                          className="py-2 bg-slate-100 hover:bg-slate-200 text-slate-800 rounded-lg font-bold flex items-center justify-center gap-1"
+                        >
+                          <Sparkles className="w-3.5 h-3.5 text-amber-600" />
+                          <span>نقاط</span>
+                        </button>
+                        <button
+                          onClick={() => onViewStudent(st)}
+                          className="py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg font-bold"
+                        >
+                          الملف
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
 
-                            <button
-                              onClick={() => onOpenAwardPoints(st)}
-                              className="px-2 py-1 bg-slate-100 hover:bg-slate-200 text-slate-800 rounded-lg font-bold text-xs flex items-center gap-1"
-                              title="منح نقاط"
-                            >
-                              <Sparkles className="w-3.5 h-3.5 text-amber-600" />
-                            </button>
-
-                            <button
-                              onClick={() => onViewStudent(st)}
-                              className="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg font-bold text-xs"
-                            >
-                              الملف
-                            </button>
-                          </div>
-                        </td>
+                {/* Desktop Table View */}
+                <div className="hidden md:block overflow-x-auto">
+                  <table className="w-full text-right text-xs">
+                    <thead className="bg-slate-50 text-slate-700 font-semibold border-b border-slate-200">
+                      <tr>
+                        <th className="p-3.5">الرقم التعريفي</th>
+                        <th className="p-3.5">رقم الخميس</th>
+                        <th className="p-3.5">اسم الطالبة</th>
+                        <th className="p-3.5">الأجزاء / النقاط</th>
+                        <th className="p-3.5 text-center">التسميع والإجراء</th>
                       </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
+                    </thead>
+                    <tbody className="divide-y divide-slate-100">
+                      {searchedStudents.map((st) => (
+                        <tr key={st.id} className="hover:bg-slate-50 transition-colors">
+                          <td className="p-3.5 font-mono font-bold text-emerald-900 whitespace-nowrap">
+                            {st.studentNumber}
+                          </td>
+                          <td className="p-3.5 font-mono font-bold text-amber-700 whitespace-nowrap">
+                            {st.thursdayExamNumber || '—'}
+                          </td>
+                          <td className="p-3.5">
+                            <span className="font-bold text-slate-800 block">{st.fullName}</span>
+                            {st.phone && (
+                              <span className="text-[10px] font-mono text-slate-500">{st.phone}</span>
+                            )}
+                          </td>
+                          <td className="p-3.5 whitespace-nowrap tabular-nums">
+                            <span className="font-bold text-emerald-800">{st.completedJuz} جزء</span>
+                            <span className="text-slate-300 mx-1">·</span>
+                            <span className="font-bold text-amber-700">{st.totalPoints} نقطة</span>
+                          </td>
+                          <td className="p-3.5 text-center">
+                            <div className="flex items-center justify-center gap-1.5">
+                              <button
+                                onClick={() => onOpenAddMemorization(st, 'quran', currentTeacher)}
+                                className="px-2.5 py-1 bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border border-emerald-200 rounded-lg font-bold text-xs flex items-center gap-1"
+                              >
+                                <BookOpen className="w-3.5 h-3.5" />
+                                <span>قرآن</span>
+                              </button>
+
+                              <button
+                                onClick={() => onOpenAddMemorization(st, 'hadith', currentTeacher)}
+                                className="px-2.5 py-1 bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 rounded-lg font-bold text-xs flex items-center gap-1"
+                              >
+                                <ScrollText className="w-3.5 h-3.5" />
+                                <span>حديث</span>
+                              </button>
+
+                              <button
+                                onClick={() => onOpenAwardPoints(st)}
+                                className="px-2 py-1 bg-slate-100 hover:bg-slate-200 text-slate-800 rounded-lg font-bold text-xs flex items-center gap-1"
+                                title="منح نقاط"
+                              >
+                                <Sparkles className="w-3.5 h-3.5 text-amber-600" />
+                              </button>
+
+                              <button
+                                onClick={() => onViewStudent(st)}
+                                className="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg font-bold text-xs"
+                              >
+                                الملف
+                              </button>
+                            </div>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </>
             )}
           </div>
 

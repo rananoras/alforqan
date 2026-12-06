@@ -201,8 +201,8 @@ export const PublicRegistrationHome: React.FC<PublicRegistrationHomeProps> = ({
   return (
     <div className="space-y-14 pb-12 animate-in fade-in duration-300">
       {/* 1. HERO BANNER */}
-      <section className="relative overflow-hidden bg-gradient-to-b from-emerald-950 via-emerald-900 to-teal-950 rounded-3xl p-7 sm:p-12 text-white shadow-xl border border-emerald-700/60 text-center">
-        <div className="relative z-10 max-w-3xl mx-auto space-y-4">
+      <section className="relative overflow-hidden bg-gradient-to-b from-emerald-950 via-emerald-900 to-teal-950 rounded-2xl sm:rounded-3xl p-5 sm:p-12 text-white shadow-xl border border-emerald-700/60 text-center">
+        <div className="relative z-10 max-w-3xl mx-auto space-y-3 sm:space-y-4">
           <p className="text-xs font-semibold text-amber-300 tracking-wide">
             بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ
           </p>
@@ -211,7 +211,7 @@ export const PublicRegistrationHome: React.FC<PublicRegistrationHomeProps> = ({
             جامع سعيد الجابي
           </h1>
 
-          <p className="text-lg sm:text-2xl text-white font-quran">
+          <p className="text-base sm:text-2xl text-white font-quran">
             حلقات تحفيظ القرآن الكريم والحديث النبوي وحصاد الخميس
           </p>
 
@@ -220,21 +220,21 @@ export const PublicRegistrationHome: React.FC<PublicRegistrationHomeProps> = ({
           </p>
 
           {/* Primary Actions */}
-          <div className="flex flex-wrap items-center justify-center gap-3 pt-5">
+          <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center justify-center gap-2.5 sm:gap-3 pt-4">
             <a
               href="#register-section"
-              className="px-6 py-3 bg-amber-400 hover:bg-amber-300 text-emerald-950 font-bold text-xs sm:text-sm rounded-xl shadow-md transition-colors flex items-center gap-2"
+              className="px-4 sm:px-6 py-2.5 sm:py-3 bg-amber-400 hover:bg-amber-300 text-emerald-950 font-bold text-xs sm:text-sm rounded-xl shadow-md transition-colors flex items-center justify-center gap-1.5 whitespace-nowrap"
             >
-              <UserPlus className="w-4 h-4" />
+              <UserPlus className="w-4 h-4 shrink-0" />
               <span>تسجيل الحساب</span>
             </a>
 
             {onNavigateToTeacher && (
               <button
                 onClick={() => onNavigateToTeacher()}
-                className="px-5 py-3 bg-emerald-800/90 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm rounded-xl border border-emerald-600 transition-colors flex items-center gap-2"
+                className="px-4 sm:px-5 py-2.5 sm:py-3 bg-emerald-800/90 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm rounded-xl border border-emerald-600 transition-colors flex items-center justify-center gap-1.5 whitespace-nowrap"
               >
-                <UserCheck className="w-4 h-4 text-amber-300" />
+                <UserCheck className="w-4 h-4 text-amber-300 shrink-0" />
                 <span>صفحة الآنسات</span>
               </button>
             )}
@@ -242,19 +242,19 @@ export const PublicRegistrationHome: React.FC<PublicRegistrationHomeProps> = ({
             {onNavigateToThursday && (
               <button
                 onClick={onNavigateToThursday}
-                className="px-5 py-3 bg-emerald-900/90 hover:bg-emerald-800 text-amber-300 font-bold text-xs sm:text-sm rounded-xl border border-amber-400/50 transition-colors flex items-center gap-2"
+                className="px-4 sm:px-5 py-2.5 sm:py-3 bg-emerald-900/90 hover:bg-emerald-800 text-amber-300 font-bold text-xs sm:text-sm rounded-xl border border-amber-400/50 transition-colors flex items-center justify-center gap-1.5 whitespace-nowrap"
               >
-                <CalendarDays className="w-4 h-4 text-amber-300" />
+                <CalendarDays className="w-4 h-4 text-amber-300 shrink-0" />
                 <span>واجهة يوم الخميس</span>
               </button>
             )}
 
             <a
               href="#inquiry-section"
-              className="px-5 py-3 bg-emerald-950/80 hover:bg-emerald-900 text-emerald-100 font-semibold text-xs sm:text-sm rounded-xl border border-emerald-700 transition-colors flex items-center gap-2"
+              className="px-4 sm:px-5 py-2.5 sm:py-3 bg-emerald-950/80 hover:bg-emerald-900 text-emerald-100 font-semibold text-xs sm:text-sm rounded-xl border border-emerald-700 transition-colors flex items-center justify-center gap-1.5 whitespace-nowrap"
             >
-              <Search className="w-4 h-4 text-amber-400" />
-              <span>بحث بالرقم التعريفي</span>
+              <Search className="w-4 h-4 text-amber-400 shrink-0" />
+              <span>بحث بالرقم</span>
             </a>
           </div>
         </div>
@@ -302,10 +302,10 @@ export const PublicRegistrationHome: React.FC<PublicRegistrationHomeProps> = ({
       </section>
 
       {/* 3. ACCOUNT REGISTRATION SECTION (تسجيل الحساب) */}
-      <section id="register-section" className="bg-white rounded-3xl border border-slate-200 shadow-md p-6 sm:p-10">
-        <div className="max-w-2xl mx-auto text-center mb-8 space-y-2">
+      <section id="register-section" className="bg-white rounded-2xl sm:rounded-3xl border border-slate-200 shadow-md p-4 sm:p-10">
+        <div className="max-w-2xl mx-auto text-center mb-6 sm:mb-8 space-y-2">
           <p className="text-xs font-bold text-amber-700">تسجيل الحساب برقم تعريفي مخصص من الإدارة</p>
-          <h2 className="text-2xl sm:text-3xl font-bold font-quran text-slate-900">
+          <h2 className="text-xl sm:text-3xl font-bold font-quran text-slate-900">
             تسجيل الحساب للطالبات الجدد
           </h2>
           <p className="text-xs text-slate-600 max-w-lg mx-auto leading-relaxed">
@@ -314,7 +314,7 @@ export const PublicRegistrationHome: React.FC<PublicRegistrationHomeProps> = ({
         </div>
 
         {submittedSuccess ? (
-          <div className="max-w-lg mx-auto bg-emerald-50 border border-emerald-200 rounded-2xl p-8 text-center space-y-4">
+          <div className="max-w-lg mx-auto bg-emerald-50 border border-emerald-200 rounded-2xl p-5 sm:p-8 text-center space-y-4">
             <div className="w-14 h-14 bg-emerald-100 text-emerald-800 rounded-2xl flex items-center justify-center mx-auto">
               <CheckCircle2 className="w-8 h-8 text-emerald-700" />
             </div>
@@ -324,10 +324,10 @@ export const PublicRegistrationHome: React.FC<PublicRegistrationHomeProps> = ({
             <p className="text-xs text-slate-700 leading-relaxed">
               تم استلام طلب الطالبة <strong className="text-emerald-950">{submittedStudentName}</strong>. بمجرد اعتماد الطلب من لوحة الإدارة سيتم إصدار الكود التعريفي ورقم يوم الخميس الخاص بها.
             </p>
-            <div className="pt-2 flex items-center justify-center gap-3">
+            <div className="pt-2 flex flex-wrap items-center justify-center gap-2.5 sm:gap-3">
               <button
                 onClick={() => setSubmittedSuccess(false)}
-                className="px-6 py-2.5 bg-emerald-800 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl transition-colors"
+                className="px-5 sm:px-6 py-2.5 bg-emerald-800 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl transition-colors"
               >
                 تسجيل حساب آخر
               </button>
@@ -340,7 +340,7 @@ export const PublicRegistrationHome: React.FC<PublicRegistrationHomeProps> = ({
             </div>
           </div>
         ) : (
-          <form onSubmit={handleSubmit} className="max-w-xl mx-auto space-y-5 text-xs">
+          <form onSubmit={handleSubmit} className="max-w-xl mx-auto space-y-4 sm:space-y-5 text-xs">
             {errorMsg && (
               <div className="p-3 bg-rose-50 border border-rose-200 text-rose-800 rounded-xl flex items-center gap-2">
                 <AlertCircle className="w-4 h-4 text-rose-600 shrink-0" />
@@ -350,7 +350,7 @@ export const PublicRegistrationHome: React.FC<PublicRegistrationHomeProps> = ({
 
             <div className="p-3.5 bg-amber-50 border border-amber-200/90 rounded-2xl flex items-start gap-2.5 text-amber-950">
               <KeyRound className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
-              <div className="space-y-0.5">
+              <div className="space-y-0.5 min-w-0">
                 <span className="font-bold text-xs block">يتطلب التسجيل الرقم التعريفي الممنوح من الإدارة</span>
                 <p className="text-[11px] text-amber-800">
                   الرمز المعتمد حالياً:{' '}
@@ -361,7 +361,7 @@ export const PublicRegistrationHome: React.FC<PublicRegistrationHomeProps> = ({
               </div>
             </div>
 
-            <div className="space-y-4 bg-slate-50/70 p-5 rounded-2xl border border-slate-200">
+            <div className="space-y-4 bg-slate-50/70 p-4 sm:p-5 rounded-2xl border border-slate-200">
               <div>
                 <label className="block text-slate-800 font-bold mb-1.5">
                   الاسم الكامل <span className="text-rose-500">*</span>
@@ -437,29 +437,29 @@ export const PublicRegistrationHome: React.FC<PublicRegistrationHomeProps> = ({
       </section>
 
       {/* 4. PERSON ID LOOKUP SECTION */}
-      <section id="inquiry-section" className="bg-gradient-to-br from-slate-900 via-emerald-950 to-teal-950 text-white rounded-3xl p-6 sm:p-10 shadow-lg border border-emerald-800">
-        <div className="max-w-2xl mx-auto text-center mb-7 space-y-2">
+      <section id="inquiry-section" className="bg-gradient-to-br from-slate-900 via-emerald-950 to-teal-950 text-white rounded-2xl sm:rounded-3xl p-4 sm:p-10 shadow-lg border border-emerald-800">
+        <div className="max-w-2xl mx-auto text-center mb-6 sm:mb-7 space-y-2">
           <p className="text-xs font-bold text-amber-300">استعلام فوري عن الطالبات والآنسات</p>
-          <h2 className="text-2xl sm:text-3xl font-bold font-quran text-white">
+          <h2 className="text-xl sm:text-3xl font-bold font-quran text-white">
             البحث بالرقم التعريفي لكل شخص
           </h2>
-          <p className="text-xs text-emerald-200">
+          <p className="text-xs text-emerald-200 leading-relaxed">
             أدخلي الرقم التعريفي للطالبة (<span className="font-mono">SJ-2026-0001</span>)، رقم يوم الخميس (<span className="font-mono">THU-2026-0001</span>)، الرقم التعريفي للآنسة (<span className="font-mono">TCH-2026-0001</span>)، أو الاسم
           </p>
         </div>
 
-        <form onSubmit={handleInquiry} className="max-w-xl mx-auto flex gap-2">
+        <form onSubmit={handleInquiry} className="max-w-xl mx-auto flex flex-col sm:flex-row gap-2">
           <input
             type="text"
             required
             value={inquiryQuery}
             onChange={(e) => setInquiryQuery(e.target.value)}
-            placeholder="مثال: TCH-2026-0001 أو THU-2026-0001 أو SJ-2026-0001 أو الاسم..."
-            className="flex-1 px-4 py-3 bg-white/10 text-white placeholder-emerald-200/50 rounded-xl border border-emerald-600 focus:outline-hidden focus:ring-2 focus:ring-amber-400 text-xs"
+            placeholder="مثال: TCH-2026-0001 أو THU-2026-0001 أو الاسم..."
+            className="w-full min-w-0 flex-1 px-4 py-3 bg-white/10 text-white placeholder-emerald-200/50 rounded-xl border border-emerald-600 focus:outline-hidden focus:ring-2 focus:ring-amber-400 text-xs"
           />
           <button
             type="submit"
-            className="px-6 py-3 bg-amber-500 hover:bg-amber-400 text-emerald-950 font-bold rounded-xl text-xs flex items-center gap-1.5 transition-colors shrink-0 shadow-md"
+            className="px-6 py-3 bg-amber-500 hover:bg-amber-400 text-emerald-950 font-bold rounded-xl text-xs flex items-center justify-center gap-1.5 transition-colors shrink-0 shadow-md"
           >
             <Search className="w-4 h-4" />
             <span>بحث</span>
@@ -716,7 +716,7 @@ export const PublicRegistrationHome: React.FC<PublicRegistrationHomeProps> = ({
       </section>
 
       {/* 7. CLEAN MOSQUE FOOTER */}
-      <footer className="bg-emerald-950 text-white rounded-3xl p-8 border border-emerald-800 space-y-6">
+      <footer className="bg-emerald-950 text-white rounded-2xl sm:rounded-3xl p-5 sm:p-8 border border-emerald-800 space-y-6">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 border-b border-emerald-800/80 pb-6 text-xs">
           <div className="space-y-2">
             <h3 className="font-bold text-lg font-quran text-amber-300">

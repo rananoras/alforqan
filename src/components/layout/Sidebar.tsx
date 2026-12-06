@@ -141,8 +141,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
       {/* Sidebar Container */}
       <aside
-        className={`fixed lg:sticky top-16 right-0 z-40 w-64 h-[calc(100vh-4rem)] bg-white border-l border-slate-200 transition-transform duration-300 ease-in-out flex flex-col justify-between ${
-          isOpen ? 'translate-x-0' : 'translate-x-full lg:translate-x-0'
+        className={`fixed lg:sticky top-14 sm:top-16 right-0 z-40 w-64 h-[calc(100vh-3.5rem)] sm:h-[calc(100vh-4rem)] bg-white border-l border-slate-200 transition-transform duration-300 ease-in-out flex flex-col justify-between ${
+          isOpen
+            ? 'translate-x-0 visible pointer-events-auto shadow-2xl lg:shadow-none'
+            : 'translate-x-full invisible pointer-events-none lg:translate-x-0 lg:visible lg:pointer-events-auto'
         }`}
       >
         <div className="p-3 overflow-y-auto flex-1 space-y-1">

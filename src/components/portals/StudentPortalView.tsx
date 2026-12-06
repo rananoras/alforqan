@@ -54,7 +54,9 @@ export const StudentPortalView: React.FC<StudentPortalViewProps> = ({
   const latestSession = studentMems[0];
 
   // Attendance stats
-  const presentCount = studentAtts.filter((a) => a.status === 'present').length;
+  const presentCount = studentAtts.filter(
+    (a) => a.status === 'present' || a.status === 'early_present'
+  ).length;
   const attTotal = studentAtts.length;
   const attRate = attTotal > 0 ? Math.round((presentCount / attTotal) * 100) : 100;
 
@@ -183,7 +185,7 @@ export const StudentPortalView: React.FC<StudentPortalViewProps> = ({
                 <strong>توجيه الآنسة:</strong> {latestSession.teacherNotes}
               </p>
             )}
-            <div className="flex items-center gap-3 pt-2 border-t border-slate-100 text-[10px] text-slate-400">
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 pt-2 border-t border-slate-100 text-[10px] text-slate-400">
               <span>
                 آخر تسميع:{' '}
                 {latestSession.category === 'hadith'
@@ -198,9 +200,9 @@ export const StudentPortalView: React.FC<StudentPortalViewProps> = ({
       )}
 
       {/* Grid: Memorization History & Attendance */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 min-w-0">
         {/* Memorization History */}
-        <div className="bg-white rounded-3xl border border-slate-200 shadow-xs p-5">
+        <div className="bg-white rounded-3xl border border-slate-200 shadow-xs p-4 sm:p-5 min-w-0">
           <div className="flex items-center justify-between pb-3 mb-3 border-b border-slate-100">
             <h4 className="font-bold text-xs sm:text-sm text-slate-800 flex items-center gap-2 font-quran">
               <BookOpen className="w-4 h-4 text-emerald-800" />
@@ -238,7 +240,7 @@ export const StudentPortalView: React.FC<StudentPortalViewProps> = ({
         </div>
 
         {/* Attendance Log */}
-        <div className="bg-white rounded-3xl border border-slate-200 shadow-xs p-5">
+        <div className="bg-white rounded-3xl border border-slate-200 shadow-xs p-4 sm:p-5 min-w-0">
           <div className="flex items-center justify-between pb-3 mb-3 border-b border-slate-100">
             <h4 className="font-bold text-xs sm:text-sm text-slate-800 flex items-center gap-2 font-quran">
               <CalendarCheck className="w-4 h-4 text-blue-800" />
@@ -286,9 +288,9 @@ export const StudentPortalView: React.FC<StudentPortalViewProps> = ({
       </div>
 
       {/* Grid: Points & Files */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 min-w-0">
         {/* Points & Rewards Ledger */}
-        <div className="bg-white rounded-3xl border border-slate-200 shadow-xs p-5">
+        <div className="bg-white rounded-3xl border border-slate-200 shadow-xs p-4 sm:p-5 min-w-0">
           <div className="flex items-center justify-between pb-3 mb-3 border-b border-slate-100">
             <h4 className="font-bold text-xs sm:text-sm text-slate-800 flex items-center gap-2 font-quran">
               <Award className="w-4 h-4 text-amber-600" />
@@ -329,7 +331,7 @@ export const StudentPortalView: React.FC<StudentPortalViewProps> = ({
         </div>
 
         {/* Certificates & Files */}
-        <div className="bg-white rounded-3xl border border-slate-200 shadow-xs p-5">
+        <div className="bg-white rounded-3xl border border-slate-200 shadow-xs p-4 sm:p-5 min-w-0">
           <div className="flex items-center justify-between pb-3 mb-3 border-b border-slate-100">
             <h4 className="font-bold text-xs sm:text-sm text-slate-800 flex items-center gap-2 font-quran">
               <FolderOpen className="w-4 h-4 text-purple-800" />

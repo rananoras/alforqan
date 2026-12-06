@@ -231,9 +231,9 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
 
       {/* Pending Registrations Notice */}
       {pendingRegs.length > 0 && (
-        <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 flex items-center justify-between">
+        <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-full bg-amber-100 text-amber-800 flex items-center justify-center font-bold">
+            <div className="w-9 h-9 rounded-full bg-amber-100 text-amber-800 flex items-center justify-center font-bold shrink-0">
               {pendingRegs.length}
             </div>
             <div>
@@ -247,7 +247,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           </div>
           <button
             onClick={() => onNavigate('registrations')}
-            className="px-3 py-1.5 bg-amber-500 hover:bg-amber-600 text-emerald-950 font-bold text-xs rounded-lg transition-colors flex items-center gap-1 shrink-0"
+            className="px-3 py-1.5 bg-amber-500 hover:bg-amber-600 text-emerald-950 font-bold text-xs rounded-lg transition-colors flex items-center gap-1 shrink-0 self-start sm:self-center"
           >
             <span>مراجعة الطلبات</span>
             <ArrowUpRight className="w-3.5 h-3.5" />
@@ -256,9 +256,9 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
       )}
 
       {/* Middle Section: Recent Memorization & Leaderboard */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 min-w-0">
         {/* Recent Memorization Sessions (2 Columns) */}
-        <div className="lg:col-span-2 bg-white rounded-xl shadow-xs border border-slate-200/80 p-5">
+        <div className="lg:col-span-2 min-w-0 bg-white rounded-xl shadow-xs border border-slate-200/80 p-4 sm:p-5">
           <div className="flex items-center justify-between mb-4 pb-3 border-b border-slate-100">
             <div className="flex items-center gap-2">
               <div className="p-2 rounded-lg bg-emerald-50 text-emerald-800">

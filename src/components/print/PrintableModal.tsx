@@ -37,9 +37,9 @@ export const PrintableModal: React.FC<PrintableModalProps> = ({
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/70 backdrop-blur-xs overflow-y-auto">
       <div className="bg-white rounded-2xl shadow-2xl max-w-2xl w-full border border-slate-200 overflow-hidden my-6 flex flex-col">
         {/* Top Control Bar (Hidden on print) */}
-        <div className="no-print px-5 py-3.5 bg-slate-900 text-white flex items-center justify-between">
+        <div className="no-print px-4 sm:px-5 py-3.5 bg-slate-900 text-white flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <Printer className="w-4 h-4 text-amber-400" />
+            <Printer className="w-4 h-4 text-amber-400 shrink-0" />
             <span className="font-bold text-xs sm:text-sm">
               معاينة الطباعة:{' '}
               {mode === 'card'
@@ -53,7 +53,7 @@ export const PrintableModal: React.FC<PrintableModalProps> = ({
           <div className="flex items-center gap-2">
             <button
               onClick={handlePrint}
-              className="px-4 py-1.5 bg-emerald-700 hover:bg-emerald-600 text-white font-bold text-xs rounded-lg shadow flex items-center gap-1.5 transition-colors"
+              className="px-3.5 py-1.5 bg-emerald-700 hover:bg-emerald-600 text-white font-bold text-xs rounded-lg shadow flex items-center gap-1.5 transition-colors"
             >
               <Printer className="w-3.5 h-3.5" />
               <span>طباعة المستند</span>
@@ -68,10 +68,10 @@ export const PrintableModal: React.FC<PrintableModalProps> = ({
         </div>
 
         {/* Printable Document Body */}
-        <div className="p-6 sm:p-10 overflow-y-auto flex items-center justify-center bg-slate-50 min-h-[420px]">
+        <div className="p-3 sm:p-10 overflow-y-auto flex items-center justify-center bg-slate-50 min-h-[380px]">
           {/* MODE 1: STUDENT ID CARD */}
           {mode === 'card' && student && (
-            <div className="w-[360px] sm:w-[400px] bg-white rounded-2xl shadow-md border-2 border-emerald-800 overflow-hidden text-right p-5 relative">
+            <div className="w-full max-w-[400px] bg-white rounded-2xl shadow-md border-2 border-emerald-800 overflow-hidden text-right p-4 sm:p-5 relative">
               {/* Card Header */}
               <div className="flex items-center justify-between border-b-2 border-amber-400 pb-3 mb-4">
                 <div className="flex items-center gap-2.5">
@@ -155,7 +155,7 @@ export const PrintableModal: React.FC<PrintableModalProps> = ({
 
           {/* MODE 2: PAYMENT RECEIPT */}
           {mode === 'receipt' && payment && (
-            <div className="w-[420px] sm:w-[480px] bg-white rounded-2xl shadow-md border-2 border-emerald-900 p-6 text-right">
+            <div className="w-full max-w-[480px] bg-white rounded-2xl shadow-md border-2 border-emerald-900 p-4 sm:p-6 text-right">
               {/* Receipt Header */}
               <div className="flex items-center justify-between border-b-2 border-emerald-900 pb-3 mb-4">
                 <div>
@@ -248,7 +248,7 @@ export const PrintableModal: React.FC<PrintableModalProps> = ({
 
           {/* MODE 3: ACHIEVEMENT CERTIFICATE */}
           {mode === 'certificate' && student && (
-            <div className="w-[520px] sm:w-[580px] bg-white rounded-2xl shadow-lg border-8 border-double border-emerald-900 p-8 text-center relative overflow-hidden">
+            <div className="w-full max-w-[580px] bg-white rounded-2xl shadow-lg border-8 border-double border-emerald-900 p-5 sm:p-8 text-center relative overflow-hidden">
               <div className="absolute -top-12 -right-12 w-32 h-32 bg-amber-400/10 rounded-full" />
               <div className="absolute -bottom-12 -left-12 w-32 h-32 bg-emerald-900/10 rounded-full" />
 

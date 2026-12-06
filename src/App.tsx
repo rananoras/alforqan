@@ -429,7 +429,7 @@ function MainApp() {
   const pendingRegsCount = registrations.filter((r) => r.status === 'pending').length;
 
   return (
-    <div className="min-h-screen bg-slate-50 flex flex-col font-sans">
+    <div className="min-h-screen bg-slate-50 flex flex-col font-sans overflow-x-clip w-full">
       <Navbar
         currentRoute={currentRoute}
         onNavigateRoute={(r) => navigateToRoute(r)}
@@ -439,7 +439,7 @@ function MainApp() {
 
       {/* VIEW 1: HOMEPAGE */}
       {currentRoute === 'home' && (
-        <main className="flex-1 max-w-7xl w-full mx-auto p-4 sm:p-6 lg:p-8">
+        <main className="flex-1 max-w-7xl w-full mx-auto p-3 sm:p-6 lg:p-8 min-w-0">
           <PublicRegistrationHome
             circles={circles}
             registrations={registrations}
@@ -459,7 +459,7 @@ function MainApp() {
 
       {/* VIEW 2: DEDICATED PER-TEACHER PAGES (صفحة الآنسات) */}
       {currentRoute === 'teacher' && (
-        <main className="flex-1 max-w-7xl w-full mx-auto p-4 sm:p-6 lg:p-8">
+        <main className="flex-1 max-w-7xl w-full mx-auto p-3 sm:p-6 lg:p-8 min-w-0">
           <TeacherPortalView
             teachers={teachers}
             circles={circles}
@@ -494,7 +494,7 @@ function MainApp() {
 
       {/* VIEW 3: DEDICATED THURSDAY HARVESTS INTERFACE (واجهة يوم الخميس) */}
       {currentRoute === 'thursday' && (
-        <main className="flex-1 max-w-7xl w-full mx-auto p-4 sm:p-6 lg:p-8">
+        <main className="flex-1 max-w-7xl w-full mx-auto p-3 sm:p-6 lg:p-8 min-w-0">
           <ThursdayView
             students={students}
             teachers={teachers}
@@ -512,7 +512,7 @@ function MainApp() {
 
       {/* VIEW 4: STUDENT PORTAL */}
       {currentRoute === 'student' && (
-        <main className="flex-1 max-w-7xl w-full mx-auto p-4 sm:p-6 lg:p-8">
+        <main className="flex-1 max-w-7xl w-full mx-auto p-3 sm:p-6 lg:p-8 min-w-0">
           <StudentPortalView
             students={students}
             memorizationRecords={memorizationRecords}
@@ -526,7 +526,7 @@ function MainApp() {
 
       {/* VIEW 5: ADMIN CONTROL PANEL (/admin) */}
       {currentRoute === 'admin' && (
-        <div className="flex-1 flex max-w-7xl w-full mx-auto">
+        <div className="flex-1 flex max-w-7xl w-full mx-auto min-w-0">
           <Sidebar
             currentTab={adminTab}
             onSelectTab={setAdminTab}
@@ -535,9 +535,9 @@ function MainApp() {
             pendingRegistrationsCount={pendingRegsCount}
           />
 
-          <main className="flex-1 p-4 sm:p-6 lg:p-8 min-w-0 overflow-y-auto">
+          <main className="flex-1 p-3 sm:p-6 lg:p-8 min-w-0 overflow-y-auto">
             {activeRole !== 'admin' && (
-              <div className="mb-5 p-3.5 bg-amber-50 border border-amber-200 rounded-2xl flex items-center justify-between text-xs text-amber-900">
+              <div className="mb-5 p-3.5 bg-amber-50 border border-amber-200 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs text-amber-900">
                 <div className="flex items-center gap-2">
                   <Shield className="w-4 h-4 text-amber-600 shrink-0" />
                   <span>
@@ -546,7 +546,7 @@ function MainApp() {
                 </div>
                 <button
                   onClick={() => setActiveRole('admin')}
-                  className="px-3 py-1 bg-amber-500 hover:bg-amber-400 text-emerald-950 font-bold rounded-lg shrink-0 transition-colors"
+                  className="px-3 py-1.5 bg-amber-500 hover:bg-amber-400 text-emerald-950 font-bold rounded-lg shrink-0 transition-colors self-start sm:self-center"
                 >
                   التبديل إلى دور المدير
                 </button>

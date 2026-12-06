@@ -273,7 +273,7 @@ export const AddMemorizationModal: React.FC<AddMemorizationModalProps> = ({
               </div>
 
               {/* Ayahs & Pages */}
-              <div className="grid grid-cols-3 gap-3 bg-slate-50 p-3 rounded-xl border border-slate-200">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-slate-50 p-3 rounded-xl border border-slate-200">
                 <div>
                   <label className="block text-slate-700 font-medium mb-1">من الآية</label>
                   <input
